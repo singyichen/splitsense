@@ -10,7 +10,8 @@
         python scripts/export_deck.py --slug 30-presentation
 
 playwright 與 python-pptx 不進 pyproject：它們只服務簡報匯出，跟實驗管線無關。
-PDF 與 PPTX 寫到 slides/（進版控）；逐頁截圖寫到 artifacts/presentation/slides/（不進版控）。
+PDF 與 PPTX 寫到 slides/<OUTPUT_NAME>.pdf／.pptx（進版控）；
+逐頁截圖寫到 artifacts/presentation/slides/（不進版控）。
 PPTX 每頁是一張滿版圖片，互動元件以預設狀態截圖；要改字請改 deck 檔再重跑，不要在 PowerPoint 裡改。
 """
 
@@ -23,6 +24,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# 交件檔名（學號_姓名_Term_Project），PDF 與 PPTX 共用；講稿仍以 slug 命名
+OUTPUT_NAME = "515661055_陳欣怡_Term_Project"
 PAGE_READY_JS = (
     "n => [...document.querySelectorAll('header span')]"
     ".some(s => s.textContent.trim().startsWith(n + ' /'))"
@@ -123,6 +126,7 @@ def main() -> int:
     shots_default = ROOT / "artifacts" / "presentation" / "slides"
     ap.add_argument("--shots", type=Path, default=shots_default, help="逐頁截圖")
     ap.add_argument("--scale", type=float, default=1.5, help="device scale factor，影響圖片解析度")
+    ap.add_argument("--name", default=OUTPUT_NAME, help="PDF 與 PPTX 的檔名（不含副檔名）")
     args = ap.parse_args()
 
     shot_dir = args.shots
@@ -130,8 +134,8 @@ def main() -> int:
     print(f"截圖 {args.base}/present/{args.slug}")
     shots, warnings = capture(f"{args.base}/present/{args.slug}", shot_dir, args.scale)
 
-    pdf_path = args.out / f"{args.slug}.pdf"
-    pptx_path = args.out / f"{args.slug}.pptx"
+    pdf_path = args.out / f"{args.name}.pdf"
+    pptx_path = args.out / f"{args.name}.pptx"
     build_pdf(shots, pdf_path)
     build_pptx(shots, pptx_path, read_notes(args.out / f"{args.slug}.講稿.md"))
     print(f"PDF  → {pdf_path}")
