@@ -3,7 +3,7 @@ title: "技術棧"
 description: "實際安裝的工具與版本、目錄佈局、常用指令、程式與測試盤點、視覺化工具鏈"
 tags: ["技術棧", "工具鏈", "版本"]
 createdAt: "2026-10-31"
-updatedAt: "2026-11-16"
+updatedAt: "2026-12-07"
 ---
 
 # 技術棧
@@ -113,6 +113,53 @@ import ModulePipeline from '@notes/components/module-pipeline'
 
 `config.py` 被 24 處 import、`metrics.py` 被 6 處——扇入太密，畫成連線會比方塊還多，所以用數字陳述而不是畫線。
 
+### 給簡報用的兩張互動圖
+
+上面兩張把每個模組都列出來，適合查；投影時字太小。下面兩張只留主線，改成方框加帶字箭頭的容器圖，簡報第 8、9 頁直接嵌入同一個元件（投影片不顯示右側說明面板）。
+
+{/* @ai-visualize
+id: pipeline-container-view
+type: diagram
+prompt: |
+  互動容器圖（仿 C4 第二層），給簡報與口頭說明用。資料從左到右走一遍：
+  外部虛線框 GoEmotions（Hugging Face）→ 取得資料（data.py，只留 3 人標、去重 31,603 題）
+  → 切分、藏答案（build_dataset.py，以題目切 70/15/15、露 2 份重做 5 次）
+  → 留言變數字（features.py，TF-IDF 或語意向量＋前兩人答案）→ 五種方法（run_models.py，GridSearchCV）
+  → 評分（metrics.py，R@10% 難題）→ 錯誤分析（error_analysis.py）。
+  金色鎖頭框「第三人的答案」：只當正確答案，紅色虛線打叉標「不能當特徵」。
+  本機模型 BGE-M3（2.3 GB）供語意向量；91 項測試以虛線指向鎖頭框。
+  方框寫類型小字、粗體名稱、一行說明；箭頭帶字；虛線框是系統邊界。
+  點方框：相關箭頭亮起、其他淡掉，右側面板顯示說明與每條連線的意思。禁用 emoji。
+caption: 資料從左到右走一遍；第三人的答案全程鎖起來，只在評分時對答案
+status: generated
+*/}
+
+import PipelineContainerView from '@notes/components/pipeline-container-view'
+
+<GeneratedFrame id="pipeline-container-view" type="diagram" prompt={"互動容器圖（仿 C4 第二層），給簡報與口頭說明用。資料從左到右走一遍：\n外部虛線框 GoEmotions（Hugging Face）→ 取得資料（data.py，只留 3 人標、去重 31,603 題）\n→ 切分、藏答案（build_dataset.py，以題目切 70/15/15、露 2 份重做 5 次）\n→ 留言變數字（features.py，TF-IDF 或語意向量＋前兩人答案）→ 五種方法（run_models.py，GridSearchCV）\n→ 評分（metrics.py，R@10% 難題）→ 錯誤分析（error_analysis.py）。\n金色鎖頭框「第三人的答案」：只當正確答案，紅色虛線打叉標「不能當特徵」。\n本機模型 BGE-M3（2.3 GB）供語意向量；91 項測試以虛線指向鎖頭框。\n方框寫類型小字、粗體名稱、一行說明；箭頭帶字；虛線框是系統邊界。\n點方框：相關箭頭亮起、其他淡掉，右側面板顯示說明與每條連線的意思。禁用 emoji。"} caption="資料從左到右走一遍；第三人的答案全程鎖起來，只在評分時對答案">
+  <PipelineContainerView client:idle />
+</GeneratedFrame>
+
+{/* @ai-visualize
+id: scoring-flow-view
+type: diagram
+prompt: |
+  互動流程圖：一則留言怎麼變成一個分數。
+  輸入兩個虛線框：一則留言、前兩人的答案。
+  留言分兩路：字詞統計 TF-IDF（31,451 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。
+  與前兩人答案的 8 個特徵一起進邏輯迴歸（輸出會有爭議的機率）→ 排序 → 金色框「前 10%」人工檢查。
+  下方虛線框：GridSearchCV ＋ GroupKFold，73,596 列 = 2 萬多題 × 5 次重做，以題目分組，虛線指向邏輯迴歸「選參數」。
+  點方框看說明，與 pipeline-container-view 同一套視覺語言。禁用 emoji。
+caption: 一則留言怎麼變成一個分數：文字表示二選一，接上前兩人答案，排序取前 10%
+status: generated
+*/}
+
+import ScoringFlowView from '@notes/components/scoring-flow-view'
+
+<GeneratedFrame id="scoring-flow-view" type="diagram" prompt={"互動流程圖：一則留言怎麼變成一個分數。\n輸入兩個虛線框：一則留言、前兩人的答案。\n留言分兩路：字詞統計 TF-IDF（31,451 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。\n與前兩人答案的 8 個特徵一起進邏輯迴歸（輸出會有爭議的機率）→ 排序 → 金色框「前 10%」人工檢查。\n下方虛線框：GridSearchCV ＋ GroupKFold，73,596 列 = 2 萬多題 × 5 次重做，以題目分組，虛線指向邏輯迴歸「選參數」。\n點方框看說明，與 pipeline-container-view 同一套視覺語言。禁用 emoji。"} caption="一則留言怎麼變成一個分數：文字表示二選一，接上前兩人答案，排序取前 10%">
+  <ScoringFlowView client:idle />
+</GeneratedFrame>
+
 ## 4. 目錄佈局
 
 | 目錄 | 內容 | 進版控 |
@@ -206,7 +253,7 @@ train_test_split · average_precision_score · make_scorer
 | `diagram-design` skill | v2.6.136 | 七張投影片用靜態圖，vendored 進 repo（MIT） |
 | `trendlink-design` skill | — | 色票來源 |
 
-### `@ai-visualize` 生成的元件（12 個）
+### `@ai-visualize` 生成的元件（14 個）
 
 | 元件 | 方式 | 互動 |
 | --- | --- | --- |
@@ -215,6 +262,7 @@ train_test_split · average_precision_score · make_scorer
 | `tech-stack-architecture`、`module-pipeline` | HTML ＋ lucide 圖示 | **無**，純靜態 |
 | `course-stage-techniques` | HTML ＋ 分頁 | 有（七站分頁） |
 | `dataset-funnel` | HTML ＋ 逐步揭露 | 有（階段推進） |
+| `pipeline-container-view`、`scoring-flow-view` | 手寫 SVG 容器圖 | 有（點方框看說明） |
 | `model-ladder` | HTML ＋ 手風琴 | 有（點列展開） |
 | `tuning-grid-sensitivity` | 手寫 SVG | 有（平均／誤差棒切換） |
 
