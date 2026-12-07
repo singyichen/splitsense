@@ -8,7 +8,7 @@ updatedAt: "2026-12-07"
 
 # 進度追蹤
 
-> 進度以 **2026-12-07** 為準。（本次更新：簡報的示意頁全部改成方框加帶字箭頭的節點圖，共用 `.notecraft/components/lib/node-diagram.tsx`；技術棧文件嵌入其中兩張；拿掉 2 頁附錄與技術實作分節頁，剩 15 頁）
+> 進度以 **2026-12-07** 為準。（本次更新：簡報依課程規範六段重排為 22 頁，新增任務類型、數據收集、資料分析、超參數調整、評估指標、訓練過程、學習與驗證曲線、混淆矩陣八頁；訓練曲線由新腳本 `scripts/run_training_curves.py` 產生；示意頁都用 `.notecraft/components/lib/node-diagram.tsx` 的節點圖）
 
 本文件是**進度的單一真相**。其他文件不再帶狀態欄，需要知道「做了沒」一律看這裡。
 
@@ -47,7 +47,7 @@ updatedAt: "2026-12-07"
 
 ## 1. 總覽
 
-**課堂版的最低成功線六項全部完成**，而且**唯一的選做項目（BGE-M3 + PCA 比較）也在 11/09 完成**，比原訂的 11/22 提前 13 天。投影片已於 12/06 製作完成（`slides/`，15 頁，附講稿；12/07 拿掉附錄與一張分節頁），剩下的是**試講與控時**，加上一張**還沒送的登記表單**。
+**課堂版的最低成功線六項全部完成**，而且**唯一的選做項目（BGE-M3 + PCA 比較）也在 11/09 完成**，比原訂的 11/22 提前 13 天。投影片已於 12/06 製作完成（`slides/`，依課程規範六段共 22 頁，附講稿），剩下的是**試講與控時**，加上一張**還沒送的登記表單**。
 
 | 面向 | 進度 |
 | --- | --- |
@@ -72,7 +72,7 @@ updatedAt: "2026-12-07"
 | 5 | 模型評估 | :badge[完成]{variant="success"} | PR-AUC、`Recall@10%`、5 reveal seeds、full 與 hard 兩個範圍、兩組配對比較（研究規格 8.4.3）、混淆矩陣（8.4.4，門檻由 val 取得）都有 |
 | 6 | 結論 | :badge[完成]{variant="success"} | H1、H2 有實測結論；兩種文字表示的錯誤分析見研究規格 8.6.1。`scripts/run_error_analysis.py --model {tfidf,bge}` |
 | 7 | 主題與組員登記 | :badge[逾期風險]{variant="danger"} | **表單尚未送出**，截止 11/30。三個欄位的內容 2026-10-19 就定了，見研究規格 2.4 末段 |
-| 8 | 發表簡報 | :badge[部分]{variant="warning"} | 投影片完成：deck 在 `.notecraft/components/30-presentation.deck.tsx`，匯出到 `slides/515661055_陳欣怡_Term_Project.pdf`／`.pptx`，講稿 `slides/30-presentation.講稿.md`（寫進 PPTX 備忘稿）。**尚未試講**，講稿估約 12 分鐘（拿掉附錄後） |
+| 8 | 發表簡報 | :badge[部分]{variant="warning"} | 投影片完成：deck 在 `.notecraft/components/30-presentation.deck.tsx`，匯出到 `slides/515661055_陳欣怡_Term_Project.pdf`／`.pptx`，講稿 `slides/30-presentation.講稿.md`（寫進 PPTX 備忘稿）。**尚未試講**，講稿估約 12 分 20 秒，略超過 12 分鐘 |
 | 9 | 專題程式 | :badge[完成]{variant="success"} | 規範未要求交付。`uv run pytest` **91 passed、2 skipped**；從零（無 `data/`、無 `artifacts/`）可完整重跑 |
 
 {/* @ai-visualize
@@ -106,7 +106,7 @@ import CourseStageTechniques from '@notes/components/course-stage-techniques'
 | 11/16–11/22 | BGE-M3 + PCA 比較 | :badge[完成]{variant="success"} | **提前 13 天**，於 11/09 完成。`uv run python scripts/embed_texts.py`（248s）＋ `run_models.py`（調參 260s）；hard `R@10%` 21.3 ± 0.4，配對差 +1.88 ± 0.88、5/5 |
 | 11/23–11/29 | 5 個 seeds 評估、錯誤分析 | :badge[完成]{variant="success"} | **提前 29 天**，於 10/31 完成 |
 | 11/30 前 | 填表單登記主題 | :badge[逾期風險]{variant="danger"} | 見第 2 節第 7 項 |
-| 11/30–12/06 | 製作簡報 | :badge[完成]{variant="success"} | 12/06 完成投影片與講稿，12/07 拿掉附錄與分節頁後 15 頁；重新匯出：`npm run docs` 後跑 `scripts/export_deck.py` |
+| 11/30–12/06 | 製作簡報 | :badge[完成]{variant="success"} | 12/06 完成投影片與講稿，12/07 依課程規範六段重排為 22 頁；重新匯出：`npm run docs` 後跑 `scripts/export_deck.py` |
 | 12/07–12/13 | 排練與緩衝 | :badge[未開始]{variant="neutral"} | 按最壞情況（12/14 發表）規劃 |
 
 ## 4. 最低成功線（課堂版）
