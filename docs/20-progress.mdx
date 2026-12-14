@@ -8,7 +8,7 @@ updatedAt: "2026-12-14"
 
 # 進度追蹤
 
-> 進度以 **2026-12-14** 為準。（本次更新：簡報更名為「部分標註下的標註分歧預測與複核排序」；流程圖頁全部改為表格、實例或比例圖；新增 PCA 解釋變異量、分類報告、課堂技術對照，混淆矩陣改用課堂樣式；錯誤分析與結論各合併為一頁，共 23 頁）
+> 進度以 **2026-12-14** 為準。（本次更新：報告時間更正為 10 分鐘，簡報依 Codex 建議合併為 14 頁：問題＋任務類型、資料＋前處理、調參＋PCA、兩張訓練曲線、指標＋評估範圍、混淆矩陣＋分類報告重點各併成一頁；講稿整份重寫，約 8 分 15 秒）
 
 本文件是**進度的單一真相**。其他文件不再帶狀態欄，需要知道「做了沒」一律看這裡。
 
@@ -72,7 +72,7 @@ updatedAt: "2026-12-14"
 | 5 | 模型評估 | :badge[完成]{variant="success"} | PR-AUC、`Recall@10%`、5 reveal seeds、full 與 hard 兩個範圍、兩組配對比較（研究規格 8.4.3）、混淆矩陣（8.4.4，門檻由 val 取得）都有 |
 | 6 | 結論 | :badge[完成]{variant="success"} | H1、H2 有實測結論；兩種文字表示的錯誤分析見研究規格 8.6.1。`scripts/run_error_analysis.py --model {tfidf,bge}` |
 | 7 | 主題與組員登記 | :badge[逾期風險]{variant="danger"} | **表單尚未送出**，截止 11/30。三個欄位的內容 2026-10-19 就定了，見研究規格 2.4 末段 |
-| 8 | 發表簡報 | :badge[部分]{variant="warning"} | 投影片完成：deck 在 `.notecraft/components/30-presentation.deck.tsx`，匯出到 `slides/515661055_陳欣怡_Term_Project.pdf`／`.pptx`，講稿 `slides/30-presentation.講稿.md`（寫進 PPTX 備忘稿）。**尚未試講**，講稿估約 13 分 55 秒，超過 12 分鐘，還要再刪 |
+| 8 | 發表簡報 | :badge[部分]{variant="warning"} | 投影片完成：deck 在 `.notecraft/components/30-presentation.deck.tsx`，匯出到 `slides/515661055_陳欣怡_Term_Project.pdf`／`.pptx`，講稿 `slides/30-presentation.講稿.md`（寫進 PPTX 備忘稿）。**尚未試講**，14 頁，講稿估約 8 分 15 秒（上限 10 分鐘） |
 | 9 | 專題程式 | :badge[完成]{variant="success"} | 規範未要求交付。`uv run pytest` **91 passed、2 skipped**；從零（無 `data/`、無 `artifacts/`）可完整重跑 |
 
 {/* @ai-visualize
@@ -106,7 +106,7 @@ import CourseStageTechniques from '@notes/components/course-stage-techniques'
 | 11/16–11/22 | BGE-M3 + PCA 比較 | :badge[完成]{variant="success"} | **提前 13 天**，於 11/09 完成。`uv run python scripts/embed_texts.py`（248s）＋ `run_models.py`（調參 260s）；hard `R@10%` 21.3 ± 0.4，配對差 +1.88 ± 0.88、5/5 |
 | 11/23–11/29 | 5 個 seeds 評估、錯誤分析 | :badge[完成]{variant="success"} | **提前 29 天**，於 10/31 完成 |
 | 11/30 前 | 填表單登記主題 | :badge[逾期風險]{variant="danger"} | 見第 2 節第 7 項 |
-| 11/30–12/06 | 製作簡報 | :badge[完成]{variant="success"} | 12/06 完成投影片與講稿，12/07 依課程規範六段重排為 22 頁，12/14 簡化為表格與實例並更名，共 23 頁；重新匯出：`npm run docs` 後跑 `scripts/export_deck.py` |
+| 11/30–12/06 | 製作簡報 | :badge[完成]{variant="success"} | 12/06 完成投影片與講稿，12/07 依課程規範六段重排為 22 頁，12/14 簡化為表格與實例並更名，再合併為 14 頁；重新匯出：`npm run docs` 後跑 `scripts/export_deck.py` |
 | 12/07–12/13 | 排練與緩衝 | :badge[未開始]{variant="neutral"} | 按最壞情況（12/14 發表）規劃 |
 
 ## 4. 最低成功線（課堂版）

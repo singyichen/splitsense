@@ -8,12 +8,11 @@ import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { CustomSlideProps, Deck } from "@/lib/decks";
 import { DGAP } from "@/components/deck/scale";
-import { Chart, Kpi, Rows } from "@/components/deck/blocks";
+import { Chart, Kpi } from "@/components/deck/blocks";
 import { Lock } from "lucide-react";
 import { C as DC } from "@notes/components/lib/node-diagram";
 
 const KPI_H = 150;
-
 
 // ── 2 問題 ──────────────────────────────────────────────────
 
@@ -68,149 +67,11 @@ function ProblemPage({ area }: CustomSlideProps) {
           <div style={{ fontSize: 26 }}>前兩人一致的題，有 1／4 第 3 人其實不同</div>
         </div>
         <div style={stat}>
-          <div style={{ width: 150, fontSize: 30, fontWeight: 700, color: DC.goldInk }}>目的</div>
-          <div style={{ fontSize: 26 }}>人力有限，先檢查最可能有爭議的題</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── 01 任務類型 ─────────────────────────────────────────────
-// 回答課程規範「屬於哪類任務？分類／回歸／降維／集群」。
-
-const TASK_ROWS: { k: string; mark: "✓" | "✗" | "△"; v: string; main?: boolean }[] = [
-  { k: "分類", mark: "✓", v: "二元：第 3 人會不會不同（1＝有爭議，0＝沒有）", main: true },
-  { k: "回歸", mark: "✗", v: "沒有連續數值要預測" },
-  { k: "降維", mark: "△", v: "只用在前處理：PCA 把語意向量 1,024 → 64 維" },
-  { k: "集群", mark: "✗", v: "有標準答案，不用分群" },
-];
-
-function TaskTypePage({ area }: CustomSlideProps) {
-  const markColor = { "✓": DC.navy, "✗": DC.line, "△": DC.goldInk } as const;
-  const step = { fontSize: 28, fontWeight: 700, color: DC.ink };
-  const arrow = { fontSize: 32, color: DC.navy, fontWeight: 700 };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", gap: 28, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ fontSize: 26, color: DC.muted }}>這個專題屬於哪一類任務？</div>
-      <div style={{ border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-        {TASK_ROWS.map((r, i) => (
-          <div
-            key={r.k}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 32,
-              padding: "18px 32px",
-              background: r.main ? DC.navySoft : DC.white,
-              borderTop: i ? `1px solid ${DC.border}` : undefined,
-              borderLeft: r.main ? `6px solid ${DC.navy}` : "6px solid transparent",
-            }}
-          >
-            <div style={{ width: 90, fontSize: 34, fontWeight: 700, color: r.main ? DC.navy : DC.ink }}>{r.k}</div>
-            <div style={{ width: 50, fontSize: 38, fontWeight: 700, color: markColor[r.mark], textAlign: "center" }}>{r.mark}</div>
-            <div style={{ fontSize: 28, color: r.main ? DC.ink : DC.muted, fontWeight: r.main ? 700 : 400 }}>{r.v}</div>
+          <div style={{ width: 150, fontSize: 30, fontWeight: 700, color: DC.navy }}>任務</div>
+          <div style={{ fontSize: 26 }}>
+            用留言和兩份標註做<b>二元分類</b>，依機率排序，人力只複核前 10%
+            <div style={{ fontSize: 20, color: DC.muted, marginTop: 4 }}>不是回歸、不是集群；降維只用在前處理</div>
           </div>
-        ))}
-      </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 28, paddingTop: 16, borderTop: `2px solid ${DC.border}` }}>
-        <span style={step}>不只輸出 0／1，輸出機率</span>
-        <span style={arrow}>→</span>
-        <span style={step}>機率高的排前面</span>
-        <span style={arrow}>→</span>
-        <span style={{ ...step, color: DC.goldInk }}>人力只看前 10%</span>
-      </div>
-    </div>
-  );
-}
-
-// ── 05 評估指標 ─────────────────────────────────────────────
-
-// 示意例：100 題依模型分數排成 10 × 10（第一排＝排名 1–10），25 題有爭議，前 10 題抓到 5 題。
-
-const METRIC_RED = new Set([
-  0, 2, 3, 6, 8, // 第一排（前 10 名）5 題
-  11, 14, 17, 22, 25, 29, 31, 36, 43, 48, 52, 57, 64, 69, 71, 75, 83, 88, 92, 97, // 其餘 20 題
-]);
-
-function MetricPage({ area }: CustomSlideProps) {
-  const sq = 34;
-  const gap = 7;
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "flex", gap: 72, alignItems: "center" }}>
-        <div style={{ flex: "none", padding: "24px 0 0 12px" }}>
-          <div style={{ position: "relative", display: "grid", gridTemplateColumns: `repeat(10, ${sq}px)`, gap }}>
-            {Array.from({ length: 100 }, (_, i) => (
-              <div key={i} style={{ width: sq, height: sq, borderRadius: 6, background: METRIC_RED.has(i) ? DC.red : DC.border }} />
-            ))}
-            <div style={{ position: "absolute", left: -8, top: -8, width: 10 * sq + 9 * gap + 16, height: sq + 16, border: `4px solid ${DC.navy}`, borderRadius: 10, boxSizing: "border-box" }} />
-          </div>
-          <div style={{ display: "flex", gap: 28, marginTop: 20, fontSize: 21, color: DC.muted }}>
-            <span><span style={{ display: "inline-block", width: 18, height: 18, background: DC.red, borderRadius: 4, marginRight: 8, verticalAlign: -2 }} />有爭議（25 題）</span>
-            <span><span style={{ display: "inline-block", width: 18, height: 18, border: `3px solid ${DC.navy}`, borderRadius: 4, marginRight: 8, verticalAlign: -3, boxSizing: "border-box" }} />模型排前 10 名</span>
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          <div style={{ fontSize: 26, fontWeight: 700, color: DC.navy }}>抓到率（Recall@10%）</div>
-          <div style={{ fontSize: 28, lineHeight: 1.6, color: DC.ink }}>
-            ＝ 前 10 題裡的爭議題 ÷ 全部爭議題
-            <br />＝ <b style={{ color: DC.red }}>5</b> ÷ <b style={{ color: DC.red }}>25</b> ＝ <b style={{ fontSize: 48, color: DC.navy }}>20%</b>
-          </div>
-          <div style={{ fontSize: 24, color: DC.muted, lineHeight: 1.5, borderTop: `1px solid ${DC.border}`, paddingTop: 18 }}>
-            隨便挑：大約 <b style={{ color: DC.ink }}>10%</b>
-            <br />
-            （看 10% 的題，只抓到 10% 的爭議）
-          </div>
-        </div>
-      </div>
-      <div style={{ borderTop: `2px solid ${DC.border}`, paddingTop: 14, fontSize: 22, lineHeight: 1.7, color: DC.muted }}>
-        <b style={{ color: DC.body }}>為什麼不用準確率：</b>人力只夠看前 10%，後面排得再準也用不到
-        <br />
-        <b style={{ color: DC.body }}>怎麼比：</b>同一批題目重做 5 次，每次換一組「前兩人」，兩個方法逐次配對比較
-      </div>
-    </div>
-  );
-}
-
-// ── 4 難題 ──────────────────────────────────────────────────
-
-// 一條按比例畫的長條：1,588（33.5%）對 3,153（66.5%），數字取自研究規格（reveal seed 0）。
-
-function RoutingPage({ area }: CustomSlideProps) {
-  const seg = { display: "flex", flexDirection: "column" as const, justifyContent: "center", padding: "0 28px", gap: 6 };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 28, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ fontSize: 28, fontWeight: 700, color: DC.ink }}>
-        測試集 <span style={{ color: DC.navy }}>4,741</span> 題，先看前兩人一不一致
-      </div>
-      <div style={{ display: "flex", height: 150, borderRadius: 14, overflow: "hidden" }}>
-        <div style={{ ...seg, width: "33.5%", background: DC.border, color: DC.body }}>
-          <div style={{ fontSize: 24 }}>前兩人不一致</div>
-          <div style={{ fontSize: 36, fontWeight: 700 }}>
-            1,588 題 <span style={{ fontSize: 22, fontWeight: 400 }}>（33.5%）</span>
-          </div>
-        </div>
-        <div style={{ ...seg, width: "66.5%", background: DC.navy, color: DC.white }}>
-          <div style={{ fontSize: 24 }}>前兩人一致</div>
-          <div style={{ fontSize: 36, fontWeight: 700 }}>
-            3,153 題 <span style={{ fontSize: 22, fontWeight: 400 }}>（66.5%）</span>
-          </div>
-        </div>
-      </div>
-      <div style={{ display: "flex" }}>
-        <div style={{ width: "33.5%", padding: "0 28px", fontSize: 26, lineHeight: 1.6, color: DC.muted }}>
-          ↓<br />
-          一定有爭議
-          <br />
-          不用模型，<b style={{ color: DC.body }}>直接送檢查</b>
-        </div>
-        <div style={{ width: "66.5%", padding: "0 28px", fontSize: 26, lineHeight: 1.6, color: DC.ink }}>
-          <span style={{ color: DC.navy }}>↓</span>
-          <br />
-          其中 <b style={{ color: DC.red, fontSize: 34 }}>24.7%</b> 其實有爭議
-          <br />→ <b style={{ color: DC.navy }}>模型排序，取前 10%＝315 題</b>
-          <span style={{ marginLeft: 16, padding: "4px 14px", borderRadius: 8, background: DC.goldSoft, color: DC.goldInk, fontWeight: 700, fontSize: 22 }}>這就是要解的難題</span>
         </div>
       </div>
     </div>
@@ -223,112 +84,8 @@ function RoutingPage({ area }: CustomSlideProps) {
 const SOURCE_FACTS: { k: string; v: ReactNode }[] = [
   { k: "來源", v: <>GoEmotions（Google Research）<br />Reddit 留言，Apache-2.0 授權</> },
   { k: "整理", v: <>TID-8 goemotions-atr<br />27 種情緒壓成 正面／負面／模糊／中立</> },
-  { k: "特點", v: <>保留<b>每個人各自的答案</b>（多數資料集只給投票結果）<br />下載後丟掉 author 欄位</> },
+  { k: "特點", v: <>保留<b>每個人各自的答案</b><br />多數資料集只給投票結果；丟掉 author 欄位</> },
 ];
-
-const SOURCE_COUNTS = [
-  { k: "1 人", n: "1,877" },
-  { k: "2 人", n: "6,103" },
-  { k: "3 人", n: "31,766", main: true },
-  { k: "4 人", n: "5,533" },
-  { k: "5 人", n: "12,424" },
-];
-
-function SourcePage({ area }: CustomSlideProps) {
-  const row = { display: "flex", justifyContent: "space-between", padding: "12px 28px", borderTop: `1px solid ${DC.border}` };
-  return (
-    <div style={{ height: area.h, display: "flex", gap: 64, alignItems: "center", fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 36 }}>
-        {SOURCE_FACTS.map((f) => (
-          <div key={f.k} style={{ display: "flex", gap: 28, alignItems: "baseline" }}>
-            <div style={{ width: 80, flex: "none", fontSize: 30, fontWeight: 700, color: DC.navy }}>{f.k}</div>
-            <div style={{ fontSize: 28, lineHeight: 1.5, color: DC.ink }}>{f.v}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ width: 500, flex: "none", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden", fontSize: 26 }}>
-        <div style={{ ...row, borderTop: undefined, background: DC.navySoft, color: DC.navy, fontWeight: 700, borderBottom: `2px solid ${DC.navy}` }}>
-          <span>幾人標</span>
-          <span>題數</span>
-        </div>
-        {SOURCE_COUNTS.map((c) => (
-          <div
-            key={c.k}
-            style={{
-              ...row,
-              background: c.main ? DC.navySoft : DC.white,
-              color: c.main ? DC.navy : DC.muted,
-              fontWeight: c.main ? 700 : 400,
-              borderLeft: c.main ? `6px solid ${DC.navy}` : "6px solid transparent",
-            }}
-          >
-            <span>
-              {c.k}
-              {c.main && <span style={{ fontSize: 20, marginLeft: 12 }}>最多，後面只用這些</span>}
-            </span>
-            <span style={{ fontFamily: MONO }}>{c.n}</span>
-          </div>
-        ))}
-        <div style={{ ...row, borderTop: `2px solid ${DC.line}`, color: DC.ink, fontWeight: 700 }}>
-          <span>合計</span>
-          <span style={{ fontFamily: MONO }}>57,703</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── 03 資料分析 ─────────────────────────────────────────────
-// 左圖取自 Dataset Card 3.3；右圖取自研究規格 8.4（同意標籤先驗，訓練集）。
-
-const BY_COUNT = [
-  { k: "1 人", r: 0.0 },
-  { k: "2 人", r: 30.7 },
-  { k: "3 人", r: 49.7 },
-  { k: "4 人", r: 88.1 },
-  { k: "5 人", r: 85.5 },
-];
-
-const LOOKUP = [
-  { label: "都說中立", rate: 43.8 },
-  { label: "都說模糊", rate: 34.7 },
-  { label: "都說負面", rate: 22.0 },
-  { label: "都說正面", rate: 12.1 },
-];
-
-function AnalysisPage({ dark, live, area }: CustomSlideProps) {
-  const half = (area.w - DGAP.lg) / 2;
-  return (
-    <div style={{ display: "flex", gap: DGAP.lg, height: area.h }}>
-      <Chart
-        dark={dark}
-        live={live}
-        heading="發現 1：標越多人的題，越常有爭議（%）"
-        variant="bar"
-        data={BY_COUNT}
-        categoryKey="k"
-        series={[{ key: "r", label: "有爭議的比例", tone: "orange" }]}
-        unit="%"
-        width={half}
-        height={area.h}
-        style={{ flex: "none" }}
-      />
-      <Chart
-        dark={dark}
-        live={live}
-        heading="發現 2：前兩人都說…，最後有爭議的比例（%）"
-        variant="bar"
-        data={LOOKUP}
-        categoryKey="label"
-        series={[{ key: "rate", label: "有爭議的比例", tone: "blue" }]}
-        unit="%"
-        width={half}
-        height={area.h}
-        style={{ flex: "none" }}
-      />
-    </div>
-  );
-}
 
 // ── 03 前處理 ───────────────────────────────────────────────
 
@@ -385,40 +142,6 @@ const PREP_ROWS: PrepRow[] = [
     tone: "gold",
   },
 ];
-
-function PrepPage({ area }: CustomSlideProps) {
-  const head = { fontSize: 22, color: DC.muted, fontWeight: 700 };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr 560px", columnGap: 32, alignItems: "center" }}>
-        <div style={head}>步驟</div>
-        <div style={head}>剩下</div>
-        <div style={head}>為什麼</div>
-        {PREP_ROWS.map((r) => {
-          const cell = {
-            borderTop: `1px solid ${DC.border}`,
-            padding: "12px 0",
-            alignSelf: "stretch",
-            display: "flex",
-            flexDirection: "column" as const,
-            justifyContent: "center",
-            background: r.tone === "gold" ? DC.goldSoft : undefined,
-          };
-          return (
-            <Fragment key={r.step}>
-              <div style={{ ...cell, fontSize: 28, fontWeight: 700, color: DC.ink, paddingLeft: 12 }}>{r.step}</div>
-              <div style={{ ...cell, gap: 8 }}>
-                <div style={{ fontSize: 32, fontWeight: 700, color: r.tone === "gold" ? DC.goldInk : DC.navy, fontVariantNumeric: "tabular-nums" }}>{r.left}</div>
-                {r.bar}
-              </div>
-              <div style={{ ...cell, fontSize: 24, lineHeight: 1.5 }}>{r.why}</div>
-            </Fragment>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 // ── 03 資料長相：前處理前後 ─────────────────────────────────
 // 取自 data/raw/goemotions-atr-*.parquet 與 artifacts/manifests/（reveal_seed0、split）。
@@ -555,7 +278,7 @@ type MethodRow = { n: string; name: string; text: string; clf: string; train: st
 
 const METHOD_ROWS: MethodRow[] = [
   { n: "1", name: "隨便排", text: "—（什麼都不看）", clf: "—", train: "不用", base: true },
-  { n: "2", name: "查表", text: "—（只看前兩人同意哪個標籤）", clf: "—", train: "不用", base: true },
+  { n: "2", name: "查表", text: "前兩人同意哪個標籤（都說中立：43.8% 會翻盤）", clf: "—", train: "不用", base: true },
   { n: "3", name: "字詞統計＋邏輯迴歸", text: "TF-IDF：出現哪些字", clf: "邏輯迴歸", train: "要" },
   { n: "4", name: "字詞統計＋梯度提升樹", text: "TF-IDF", clf: "梯度提升樹", train: "要", changed: "clf", tag: "換分類器" },
   { n: "5", name: "語意向量＋邏輯迴歸", text: "BGE-M3：整句的意思", clf: "邏輯迴歸", train: "要", changed: "text", tag: "換看文字的方式" },
@@ -603,72 +326,6 @@ function MethodPage({ area }: CustomSlideProps) {
 // ── 整體架構、模型流程 ──────────────────────────────────────
 // 整體架構在投影片上簡化成五步一排加一條規則；完整的容器圖（pipeline-container-view）留在 docs/40-tech-stack.mdx 第 3 節。
 // 模型流程同樣改為表格；原本的 scoring-flow-view 元件留在 docs/40-tech-stack.mdx。
-
-const ARCH_STEPS: { n: string; k: string; sub: [string, string] }[] = [
-  { n: "①", k: "取得資料", sub: ["只留 3 人標", "31,603 題"] },
-  { n: "②", k: "切分、藏答案", sub: ["70／15／15", "露 2 藏 1"] },
-  { n: "③", k: "留言變數字", sub: ["TF-IDF 或", "語意向量"] },
-  { n: "④", k: "五種方法", sub: ["GridSearchCV", "調參"] },
-  { n: "⑤", k: "評分、錯誤分析", sub: ["抓到率 R@10%", "在難題上比"] },
-];
-
-function ArchPage({ area }: CustomSlideProps) {
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 56, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "flex", alignItems: "stretch", gap: 10 }}>
-        {ARCH_STEPS.map((s, i) => (
-          <Fragment key={s.k}>
-            {i > 0 && <div style={{ alignSelf: "center", fontSize: 34, fontWeight: 700, color: DC.navy }}>→</div>}
-            <div
-              style={{
-                flex: 1,
-                border: `2px solid ${DC.navy}`,
-                borderRadius: 14,
-                background: DC.white,
-                padding: "20px 18px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-              }}
-            >
-              <div style={{ fontSize: 30, fontWeight: 700, color: DC.ink, whiteSpace: "nowrap" }}>
-                <span style={{ color: DC.navy, marginRight: 6 }}>{s.n}</span>
-                {s.k}
-              </div>
-              <div style={{ fontSize: 22, color: DC.muted, lineHeight: 1.45 }}>
-                {s.sub[0]}
-                <br />
-                {s.sub[1]}
-              </div>
-            </div>
-          </Fragment>
-        ))}
-      </div>
-      <div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 20,
-            background: DC.goldSoft,
-            border: `2px solid ${DC.gold}`,
-            borderRadius: 14,
-            padding: "22px 32px",
-            fontSize: 28,
-            color: DC.ink,
-          }}
-        >
-          <Lock size={34} color={DC.goldInk} />
-          <b style={{ color: DC.goldInk }}>第三人的答案</b>
-          <span>② 藏起來</span>
-          <span style={{ color: DC.red, fontWeight: 700 }}>──✕ 不能當特徵──</span>
-          <span>只在 ⑤ 評分時拿出來對答案</span>
-        </div>
-        <div style={{ fontSize: 22, color: DC.muted, marginTop: 14, paddingLeft: 32 }}>另有 91 項自動測試，檢查答案沒被偷看、結果可以重現</div>
-      </div>
-    </div>
-  );
-}
 
 // 訓練流程：同一則留言（ed8cext）一步步變成分數。
 // 機率與名次是 2026-12-14 用 best_params.json 的 BGE-M3＋LR 參數重訓（不重新調參）、
@@ -785,37 +442,6 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     test: "21.8",
   },
 ];
-
-function TunePage({ area }: CustomSlideProps) {
-  const cols = "290px 1fr 190px 250px 90px 90px";
-  const head = { fontSize: 21, color: DC.navy, fontWeight: 700, padding: "12px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` };
-  const cell = { padding: "20px 14px", borderTop: `1px solid ${DC.border}`, fontSize: 23, lineHeight: 1.45, display: "flex", alignItems: "center" };
-  const num = { ...cell, fontSize: 30, fontWeight: 700, color: DC.navy, justifyContent: "flex-end" as const };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "grid", gridTemplateColumns: cols, border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-        {["模型", "試了哪些參數", "組數／時間", "最佳", "CV", "測試"].map((h, i) => (
-          <div key={h} style={{ ...head, textAlign: i >= 4 ? "right" : "left" }}>
-            {h}
-          </div>
-        ))}
-        {TUNE_ROWS.map((r) => (
-          <Fragment key={r.name}>
-            <div style={{ ...cell, fontWeight: 700, color: DC.ink }}>{r.name}</div>
-            <div style={cell}>{r.grid}</div>
-            <div style={{ ...cell, color: DC.muted }}>{r.cost}</div>
-            <div style={{ ...cell, color: DC.ink }}>{r.best}</div>
-            <div style={num}>{r.cv}</div>
-            <div style={num}>{r.test}</div>
-          </Fragment>
-        ))}
-      </div>
-      <div style={{ fontSize: 22, color: DC.muted }}>
-        GridSearchCV ＋ GroupKFold 5 折，以題目分組；只在訓練集內調，測試集最後才看一次。分數為抓到率 R@10%（%）
-      </div>
-    </div>
-  );
-}
 
 // ── 04 訓練過程的曲線 ───────────────────────────────────────
 // 數字正本：scripts/run_training_curves.py 寫出的 artifacts/models/training_curves/*.csv
@@ -939,41 +565,6 @@ const GB_LOSS: [number, number, number][] = [
   [280, 0.4395, 0.4745], [290, 0.4382, 0.4747], [300, 0.4367, 0.4748],
 ];
 
-function IterPage({ dark, area }: CustomSlideProps) {
-  const rightW = 500;
-  return (
-    <div style={{ display: "flex", gap: DGAP.lg, height: area.h }}>
-      <LineFig
-        width={area.w - rightW - DGAP.lg}
-        height={area.h}
-        title="每一輪的 log loss（越低越好）"
-        xLabel="訓練輪數（每一輪加一棵樹）"
-        yLabel="log loss"
-        x={[0, 300]}
-        xTicks={[0, 50, 100, 150, 200, 250, 300].map((v) => ({ v, label: String(v) }))}
-        y={[0.43, 0.56]}
-        yTicks={[0.44, 0.46, 0.48, 0.5, 0.52, 0.54, 0.56]}
-        yFmt={(v) => v.toFixed(2)}
-        series={[
-          { label: "訓練資料", color: DC.gold, dashed: true, pts: GB_LOSS.map(([i, tr]) => [i, tr]) },
-          { label: "驗證資料", color: DC.navy, pts: GB_LOSS.map(([i, , va]) => [i, va]) },
-        ]}
-        markers={[{ x: 251, label: "驗證最低：第 251 輪", anchor: "end" }]}
-      />
-      <Rows
-        dark={dark}
-        items={[
-          { icon: "trend-up", k: "前 50 輪", v: "兩條一起快速下降，每多一棵樹都有學到東西" },
-          { icon: "clock", k: "100 輪之後", v: "驗證 loss 幾乎不動（0.476 → 0.474），訓練 loss 繼續降" },
-          { icon: "alert", k: "兩條線分開", v: "模型開始背訓練資料，這是過擬合的前兆", tone: "orange" },
-          { icon: "target", k: "抓到率", v: "驗證集在 20%–21.7% 之間晃，多訓練沒有更好" },
-        ]}
-        style={{ width: rightW, flex: "none" }}
-      />
-    </div>
-  );
-}
-
 // 學習曲線：訓練題目取 10%–100%（100% ＝ 22,122 題），val split 上 5 個 reveal seed 的平均
 const LEARN: { f: number; tfidf: number; bge: number }[] = [
   { f: 10, tfidf: 19.35, bge: 21.43 },
@@ -984,107 +575,6 @@ const LEARN: { f: number; tfidf: number; bge: number }[] = [
 ];
 
 // C 的驗證曲線：字詞統計 ＋ 邏輯迴歸，GroupKFold 5 折的 CV 抓到率
-const C_CURVE: { c: number; none: number; bal: number }[] = [
-  { c: 0.001, none: 19.2, bal: 18.96 },
-  { c: 0.003, none: 19.42, bal: 19.04 },
-  { c: 0.01, none: 19.42, bal: 19.24 },
-  { c: 0.1, none: 19.38, bal: 19.37 },
-  { c: 1, none: 18.44, bal: 18.23 },
-  { c: 10, none: 17.38, bal: 17.34 },
-];
-
-function LearnPage({ area }: CustomSlideProps) {
-  const half = (area.w - DGAP.lg) / 2;
-  const pct = (v: number) => `${v}%`;
-  return (
-    <div style={{ display: "flex", gap: DGAP.lg, height: area.h }}>
-      <LineFig
-        width={half}
-        height={area.h}
-        title="學習曲線：資料多 10 倍，抓到率差不多"
-        xLabel="訓練題目用了多少（100% ＝ 22,122 題）"
-        yLabel="驗證集抓到率（%）"
-        x={[10, 100]}
-        xTicks={[10, 25, 50, 75, 100].map((v) => ({ v, label: `${v}%` }))}
-        y={[18, 23]}
-        yTicks={[18, 19, 20, 21, 22, 23]}
-        yFmt={pct}
-        series={[
-          { label: "字詞統計", color: DC.line, dots: true, pts: LEARN.map((r) => [r.f, r.tfidf]) },
-          { label: "語意向量", color: DC.navy, dots: true, pts: LEARN.map((r) => [r.f, r.bge]) },
-        ]}
-      />
-      <LineFig
-        width={half}
-        height={area.h}
-        title="驗證曲線：C 太大，分數掉下來"
-        xLabel="C（越大＝正則化越弱）"
-        yLabel="CV 抓到率（%）"
-        x={[0.001, 10]}
-        xLog
-        xTicks={[0.001, 0.01, 0.1, 1, 10].map((v) => ({ v, label: String(v) }))}
-        y={[17, 20]}
-        yTicks={[17, 17.5, 18, 18.5, 19, 19.5, 20]}
-        yFmt={pct}
-        series={[
-          { label: "class_weight 無", color: DC.navy, dots: true, pts: C_CURVE.map((r) => [r.c, r.none]) },
-          { label: "class_weight 平衡", color: DC.gold, dashed: true, dots: true, pts: C_CURVE.map((r) => [r.c, r.bal]) },
-        ]}
-        markers={[{ x: 0.003, label: "選 C＝0.003" }]}
-      />
-    </div>
-  );
-}
-
-// ── 04 課堂技術對照（原工具頁）─────────────────────────────
-// 套件名稱縮成最下方一行；時間等細節見研究規格 8.4.1、7.2.1。
-
-const SKILL_ROWS: { k: string; use: string; page: string; star?: boolean }[] = [
-  { k: "邏輯迴歸，輸出機率", use: "輸出「有爭議」的機率，再由高到低排序", page: "第 10 頁" },
-  { k: "Pipeline ＋ GridSearchCV", use: "三個模型各自交叉驗證調參，以題目分組", page: "第 11 頁" },
-  { k: "PCA 降維", use: "BGE-M3 1,024 → 64 維，維度和 C 一起調", page: "第 12 頁", star: true },
-  { k: "多個模型並排比較", use: "五種方法比抓到率，重做 5 次逐次配對", page: "第 18、19 頁" },
-  { k: "混淆矩陣、分類報告、誤判樣本", use: "門檻由驗證集決定，看誤報與漏掉", page: "第 20、21、23 頁" },
-];
-
-function StackPage({ area }: CustomSlideProps) {
-  const cols = "480px 1fr 240px";
-  const head = { fontSize: 22, color: DC.navy, fontWeight: 700, padding: "12px 22px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "grid", gridTemplateColumns: cols, border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-        {["課堂學到", "專題怎麼用", "在哪一頁"].map((h) => (
-          <div key={h} style={head}>
-            {h}
-          </div>
-        ))}
-        {SKILL_ROWS.map((r) => {
-          const cell = {
-            padding: "17px 22px",
-            borderTop: `1px solid ${DC.border}`,
-            display: "flex",
-            alignItems: "center",
-            background: r.star ? DC.goldSoft : DC.white,
-          };
-          return (
-            <Fragment key={r.k}>
-              <div style={{ ...cell, fontSize: 26, fontWeight: 700, color: r.star ? DC.goldInk : DC.ink }}>{r.k}</div>
-              <div style={{ ...cell, fontSize: 24, color: DC.body }}>{r.use}</div>
-              <div style={{ ...cell, fontSize: 22, color: DC.muted }}>{r.page}</div>
-            </Fragment>
-          );
-        })}
-      </div>
-      <div style={{ fontSize: 23, color: DC.ink, padding: "4px 4px 0" }}>
-        課堂上換特徵處理方式（挑像素 vs. PCA），分數差不多；專題換「文字怎麼變成數字」，
-        <b style={{ color: DC.goldInk }}>+2.45、5 次全贏</b>
-      </div>
-      <div style={{ fontSize: 20, color: DC.muted, borderTop: `1px solid ${DC.border}`, paddingTop: 12 }}>
-        工具：pandas・scikit-learn・BGE-M3（sentence-transformers、torch）・pytest 91 項・ruff・uv 鎖版本
-      </div>
-    </div>
-  );
-}
 
 // ── 7 結果 ──────────────────────────────────────────────────
 
@@ -1231,17 +721,22 @@ function ConfusionPage({ area }: CustomSlideProps) {
         <CmFigure title="字詞統計 ＋ 邏輯迴歸" m={[[11050, 845], [3110, 786]]} sub={CM_SUB} />
         <CmFigure title="語意向量 ＋ 邏輯迴歸" m={[[11185, 710], [3105, 791]]} sub={CM_SUB} />
       </div>
-      <div style={{ background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "12px 24px" }}>
-        <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>抓到的一樣多（786 對 791），語意向量誤報少 135 題</div>
-        <div style={{ fontSize: 19, color: DC.body, lineHeight: 1.6 }}>
-          送去檢查的總數 1,631 → 1,501，少送 130 題；漏掉多是因為只送 10%：就算模型完美，最多也只能抓到約 40.7%
-        </div>
+      <div style={{ display: "flex", gap: 24 }}>
+        {[
+          { k: "送去檢查的，真的有爭議", v: "48% → 53%" },
+          { k: "誤報", v: "845 → 710（少 135 題）" },
+        ].map((x) => (
+          <div key={x.k} style={{ flex: 1, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "10px 24px", display: "flex", alignItems: "baseline", gap: 18 }}>
+            <span style={{ fontSize: 22, color: DC.body }}>{x.k}</span>
+            <span style={{ fontSize: 34, fontWeight: 700, color: DC.goldInk }}>{x.v}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-// ── 04 PCA 解釋變異量（比照作業 5）───────────────────────────
+// ── PCA 累積解釋變異量（調參頁右側小圖）───────────────────────
 // 2026-12-14 由 scratchpad 腳本算出：PCA 以和 Pipeline 相同的訓練列（73,596 列 × 1,024 維，
 // 5 個 reveal seed 疊加的 hard 訓練列）fit，svd_solver="full"。Pipeline 內 PCA(64) 實際總和 54.0%。
 
@@ -1251,91 +746,7 @@ const PCA_CUM: [number, number][] = [
   [448, 96.9], [512, 98.0], [640, 99.1], [768, 99.6], [896, 99.9], [1024, 100.0],
 ];
 
-function PcaPage({ area }: CustomSlideProps) {
-  const rightW = 480;
-  return (
-    <div style={{ display: "flex", gap: DGAP.lg, height: area.h, fontFamily: FONT_TC }}>
-      <LineFig
-        width={area.w - rightW - DGAP.lg}
-        height={area.h}
-        title="累積解釋變異量（%）"
-        xLabel="保留的主成分數（對數刻度）"
-        yLabel="累積解釋變異量（%）"
-        x={[1, 1024]}
-        xLog
-        xTicks={[1, 4, 16, 64, 256, 1024].map((v) => ({ v, label: String(v) }))}
-        y={[0, 100]}
-        yTicks={[0, 20, 40, 60, 80, 100]}
-        series={[{ label: "BGE-M3 語意向量", color: DC.navy, dots: true, pts: PCA_CUM }]}
-        markers={[
-          { x: 64, label: "64 維：54%（選中）", anchor: "end" },
-          { x: 256, label: "256 維：87%", anchor: "end" },
-        ]}
-      />
-      <div style={{ width: rightW, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 26, color: DC.body }}>
-        <div>
-          <div style={{ fontSize: 22, color: DC.muted }}>交叉驗證在 64／128／256 維中選了</div>
-          <div style={{ fontSize: 56, fontWeight: 700, color: DC.goldInk }}>64 維</div>
-          <div style={{ fontSize: 24 }}>只保留 <b>54%</b> 的變異量，分數反而最好</div>
-        </div>
-        <div style={{ borderTop: `1px solid ${DC.border}`, paddingTop: 20, fontSize: 22, lineHeight: 1.6 }}>
-          <b style={{ color: DC.navy }}>對照課堂的手寫數字</b>
-          <br />
-          64 → 40 維，保留 95.18%
-          <br />
-          <span style={{ color: DC.muted }}>文字的資訊分散得多；要 95% 得留 384 維</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── 05 分類報告（比照作業 3／4／5）──────────────────────────
-// 由 artifacts/error_analysis/{tfidf,bge}/confusion_matrix.csv（5 次相加，門檻由驗證集取得）直接算出。
-
-const REPORT_ROWS: { k: string; p: string; r: string; f: string; n: string; tfp?: string; hi?: boolean }[] = [
-  { k: "0 一致", p: "0.78", r: "0.94", f: "0.85", n: "11,895" },
-  { k: "1 有爭議", p: "0.53", r: "0.20", f: "0.29", n: "3,896", tfp: "0.48", hi: true },
-];
-
-function ReportPage({ area }: CustomSlideProps) {
-  const cols = "260px repeat(4, 1fr)";
-  const head = { fontSize: 22, color: DC.navy, fontWeight: 700, padding: "12px 20px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}`, textAlign: "right" as const };
-  const cell = { padding: "18px 20px", borderTop: `1px solid ${DC.border}`, fontSize: 32, fontFamily: MONO, textAlign: "right" as const, color: DC.ink };
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 22, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>語意向量 ＋ 邏輯迴歸（測試集難題，5 次相加 15,791 題）</div>
-      <div style={{ display: "grid", gridTemplateColumns: cols, border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-        {["", "precision", "recall", "f1-score", "support"].map((h, i) => (
-          <div key={i} style={head}>
-            {h}
-          </div>
-        ))}
-        {REPORT_ROWS.map((r) => (
-          <Fragment key={r.k}>
-            <div style={{ ...cell, fontFamily: FONT_TC, textAlign: "left", fontWeight: 700, fontSize: 26, background: r.hi ? DC.goldSoft : undefined }}>{r.k}</div>
-            <div style={{ ...cell, background: r.hi ? DC.goldSoft : undefined, color: r.hi ? DC.goldInk : DC.ink, fontWeight: r.hi ? 700 : 400 }}>{r.p}</div>
-            <div style={{ ...cell, background: r.hi ? DC.goldSoft : undefined }}>{r.r}</div>
-            <div style={{ ...cell, background: r.hi ? DC.goldSoft : undefined }}>{r.f}</div>
-            <div style={{ ...cell, background: r.hi ? DC.goldSoft : undefined, color: DC.muted }}>{r.n}</div>
-          </Fragment>
-        ))}
-        <div style={{ ...cell, fontFamily: FONT_TC, textAlign: "left", fontWeight: 700, fontSize: 26, borderTop: `2px solid ${DC.line}` }}>accuracy</div>
-        <div style={{ ...cell, borderTop: `2px solid ${DC.line}` }} />
-        <div style={{ ...cell, borderTop: `2px solid ${DC.line}` }} />
-        <div style={{ ...cell, borderTop: `2px solid ${DC.line}` }}>0.76</div>
-        <div style={{ ...cell, borderTop: `2px solid ${DC.line}`, color: DC.muted }}>15,791</div>
-      </div>
-      <div style={{ fontSize: 22, lineHeight: 1.7, color: DC.muted }}>
-        <b style={{ color: DC.goldInk }}>有爭議的 precision 0.53</b>：送去檢查的題有一半以上真的有爭議（字詞統計是 0.48）
-        <br />
-        <b style={{ color: DC.body }}>recall 只有 0.20</b>：預算只送 10%，上限約 0.41；accuracy 0.76 不能當指標，全猜「一致」也有 0.75
-      </div>
-    </div>
-  );
-}
-
-// ── 05 誤判的留言（比照作業 3／5 的誤判樣本圖）──────────────────
+// ── 誤判的留言（錯誤分析頁右側）──────────────────────────────
 // 取自 artifacts/error_analysis/bge/samples_for_reading.csv（reveal seed 0，門檻 0.4448）；
 // 前兩人與第三人的答案由 build_items 與 reveal_seed0 對回。挑短、無冒犯字眼的留言。
 
@@ -1352,7 +763,6 @@ const MISS_FN: MissRow[] = [
   { text: "I cut onions to hide my feelings.", shown: "positive、positive", hidden: "neutral", p: "0.14" },
   { text: "Wow.", shown: "ambiguous、ambiguous", hidden: "positive", p: "0.28" },
 ];
-
 
 // ── 05 錯誤分析（合併：群內挑中率 ＋ 誤判的留言）───────────────
 // 挑中率取自研究規格 8.6.1；留言取自 MISS_FP／MISS_FN（reveal seed 0）。
@@ -1429,6 +839,7 @@ const FINAL_ROWS: { k: string; v: ReactNode; gold?: boolean }[] = [
     gold: true,
   },
   { k: "學到", v: <>資料會偷給答案（標註人數）・分數會失靈（改在難題上比）・對照組要夠強（比查表）</> },
+  { k: "課堂技術", v: <>邏輯迴歸輸出機率・Pipeline ＋ GridSearchCV・PCA 降維・混淆矩陣與分類報告</> },
   { k: "還不夠", v: <>上限 40.7%，開場那則留言也沒抓到；下一步加入標註者歷史、做繁體中文資料</> },
 ];
 
@@ -1448,7 +859,7 @@ function FinalPage({ area }: CustomSlideProps) {
               background: r.gold ? DC.goldSoft : DC.white,
             }}
           >
-            <div style={{ width: 110, flex: "none", fontSize: 28, fontWeight: 700, color: r.gold ? DC.goldInk : DC.navy }}>{r.k}</div>
+            <div style={{ width: 130, flex: "none", fontSize: 28, fontWeight: 700, color: r.gold ? DC.goldInk : DC.navy, whiteSpace: "nowrap" }}>{r.k}</div>
             <div style={{ fontSize: 25, lineHeight: 1.5, color: DC.ink }}>{r.v}</div>
           </div>
         ))}
@@ -1466,6 +877,185 @@ function FinalPage({ area }: CustomSlideProps) {
       >
         <span style={{ fontSize: 32, fontWeight: 700 }}>謝謝聆聽</span>
         <span style={{ fontSize: 24, opacity: 0.85 }}>Q&amp;A</span>
+      </div>
+    </div>
+  );
+}
+
+// ── 14 頁版本的合併頁 ───────────────────────────────────────
+
+// 數據收集＋前處理（原 4、5、6、7）：來源三行 ＋ 漏斗 ＋ 切分與藏答案。
+function DataPrepPage({ area }: CustomSlideProps) {
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", gap: 26, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ display: "flex", gap: 48, flex: 1 }}>
+        <div style={{ width: 560, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 26 }}>
+          {SOURCE_FACTS.map((f) => (
+            <div key={f.k} style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
+              <div style={{ width: 64, flex: "none", fontSize: 24, fontWeight: 700, color: DC.navy }}>{f.k}</div>
+              <div style={{ fontSize: 22, lineHeight: 1.5, color: DC.ink }}>{f.v}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "220px 1fr", columnGap: 24, alignContent: "center" }}>
+          {PREP_ROWS.slice(0, 3).map((r) => (
+            <Fragment key={r.step}>
+              <div style={{ borderTop: `1px solid ${DC.border}`, padding: "14px 0", fontSize: 24, fontWeight: 700, color: DC.ink, display: "flex", alignItems: "center" }}>{r.step}</div>
+              <div style={{ borderTop: `1px solid ${DC.border}`, padding: "14px 0", display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 30, fontWeight: 700, color: DC.navy }}>{r.left}</span>
+                <span style={{ fontSize: 19, lineHeight: 1.4 }}>{r.why}</span>
+                {r.bar}
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "16px 28px", fontSize: 24, color: DC.ink }}>
+        <span>以<b>題目</b>為單位切成 <b>70／15／15</b>（同一題不跨兩邊）</span>
+        <span style={{ color: DC.navy, fontWeight: 700 }}>→</span>
+        <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <span style={{ width: 34, height: 22, background: DC.navy, borderRadius: 4 }} />
+          <span style={{ width: 34, height: 22, background: DC.navy, borderRadius: 4 }} />
+          <span style={{ width: 34, height: 22, border: `2px dashed ${DC.gold}`, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>
+            <Lock size={14} color={DC.goldInk} />
+          </span>
+        </span>
+        <span>
+          <b style={{ color: DC.goldInk }}>露 2 藏 1</b>：第 3 份只在評分時用，不能當特徵
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// 調參＋PCA（原 11、12）：最佳設定表 ＋ 小型累積解釋變異量圖。
+function TunePcaPage({ area }: CustomSlideProps) {
+  const rightW = 520;
+  const cols = "300px 1fr 90px 90px";
+  const head = { fontSize: 20, color: DC.navy, fontWeight: 700, padding: "10px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` };
+  const cell = { padding: "18px 14px", borderTop: `1px solid ${DC.border}`, fontSize: 22, lineHeight: 1.4, display: "flex", alignItems: "center" };
+  const num = { ...cell, fontSize: 28, fontWeight: 700, color: DC.navy, justifyContent: "flex-end" as const };
+  return (
+    <div style={{ height: area.h, display: "flex", gap: DGAP.lg, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
+        <div style={{ fontSize: 22, color: DC.ink, fontWeight: 700 }}>GridSearchCV ＋ 按題目分組的 5 折交叉驗證，只在訓練集內調</div>
+        <div style={{ display: "grid", gridTemplateColumns: cols, border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
+          {["模型", "最佳設定", "CV", "測試"].map((h, i) => (
+            <div key={h} style={{ ...head, textAlign: i >= 2 ? "right" : "left" }}>
+              {h}
+            </div>
+          ))}
+          {TUNE_ROWS.map((r) => (
+            <Fragment key={r.name}>
+              <div style={{ ...cell, fontWeight: 700, color: DC.ink }}>{r.name}</div>
+              <div style={cell}>{r.best}</div>
+              <div style={num}>{r.cv}</div>
+              <div style={num}>{r.test}</div>
+            </Fragment>
+          ))}
+        </div>
+        <div style={{ fontSize: 20, color: DC.muted }}>CV 和測試分數接近，沒有過擬合（R@10%，%）</div>
+      </div>
+      <div style={{ width: rightW, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
+        <LineFig
+          width={rightW}
+          height={area.h - 110}
+          title="PCA 累積解釋變異量（%）"
+          xLabel="主成分數（對數刻度）"
+          yLabel="%"
+          x={[1, 1024]}
+          xLog
+          xTicks={[1, 8, 64, 512].map((v) => ({ v, label: String(v) }))}
+          y={[0, 100]}
+          yTicks={[0, 25, 50, 75, 100]}
+          series={[{ label: "BGE-M3", color: DC.navy, pts: PCA_CUM }]}
+          markers={[{ x: 64, label: "64 維：54%", anchor: "end" }]}
+        />
+        <div style={{ fontSize: 19, color: DC.muted, lineHeight: 1.5 }}>比較 64／128／256 維，交叉驗證選出 64 維，只保留約 54% 的變異量</div>
+      </div>
+    </div>
+  );
+}
+
+// 訓練曲線（原 13、14）：梯度提升樹 loss ＋ 學習曲線；C 的驗證曲線拿掉（最佳 C 見調參頁）。
+function CurvesPage({ area }: CustomSlideProps) {
+  const half = (area.w - DGAP.lg) / 2;
+  const pct = (v: number) => `${v}%`;
+  return (
+    <div style={{ display: "flex", gap: DGAP.lg, height: area.h }}>
+      <LineFig
+        width={half}
+        height={area.h}
+        title="梯度提升樹：100 輪後驗證 loss 不再降"
+        xLabel="訓練輪數（每一輪加一棵樹）"
+        yLabel="log loss"
+        x={[0, 300]}
+        xTicks={[0, 100, 200, 300].map((v) => ({ v, label: String(v) }))}
+        y={[0.43, 0.56]}
+        yTicks={[0.44, 0.48, 0.52, 0.56]}
+        yFmt={(v) => v.toFixed(2)}
+        series={[
+          { label: "訓練", color: DC.gold, dashed: true, pts: GB_LOSS.map(([i, tr]) => [i, tr]) },
+          { label: "驗證", color: DC.navy, pts: GB_LOSS.map(([i, , va]) => [i, va]) },
+        ]}
+      />
+      <LineFig
+        width={half}
+        height={area.h}
+        title="學習曲線：資料多 10 倍，抓到率差不多"
+        xLabel="訓練題目用了多少（100% ＝ 22,122 題）"
+        yLabel="驗證集抓到率（%）"
+        x={[10, 100]}
+        xTicks={[10, 25, 50, 75, 100].map((v) => ({ v, label: `${v}%` }))}
+        y={[18, 23]}
+        yTicks={[18, 19, 20, 21, 22, 23]}
+        yFmt={pct}
+        series={[
+          { label: "字詞統計", color: DC.line, dots: true, pts: LEARN.map((r) => [r.f, r.tfidf]) },
+          { label: "語意向量", color: DC.navy, dots: true, pts: LEARN.map((r) => [r.f, r.bge]) },
+        ]}
+      />
+    </div>
+  );
+}
+
+// 指標＋評估範圍（原 16、17）：用第 1 組隨機的實際測試集講 R@10%。
+// 3,153 題、盛行率 24.55% → 774 題有爭議；K＝315，上限 315／774＝40.7%。
+function MetricScopePage({ area }: CustomSlideProps) {
+  const box = (bg: string, fg: string) => ({ background: bg, color: fg, borderRadius: 12, padding: "16px 22px", display: "flex", flexDirection: "column" as const, gap: 4 });
+  const arrow = <div style={{ fontSize: 36, color: DC.navy, fontWeight: 700, alignSelf: "center" }}>→</div>;
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ display: "flex", gap: 18, alignItems: "stretch" }}>
+        <div style={{ ...box(DC.sunken, DC.ink), flex: 1 }}>
+          <span style={{ fontSize: 20, color: DC.muted }}>測試集</span>
+          <span style={{ fontSize: 36, fontWeight: 700 }}>4,741 題</span>
+          <span style={{ fontSize: 19, color: DC.muted }}>前兩人已不同的 1,588 題直接送，不用模型</span>
+        </div>
+        {arrow}
+        <div style={{ ...box(DC.navy, DC.white), flex: 1 }}>
+          <span style={{ fontSize: 20, opacity: 0.85 }}>前兩人一致（難題）</span>
+          <span style={{ fontSize: 36, fontWeight: 700 }}>3,153 題</span>
+          <span style={{ fontSize: 19, opacity: 0.85 }}>其中 774 題（約 1／4）其實有爭議</span>
+        </div>
+        {arrow}
+        <div style={{ ...box(DC.goldSoft, DC.ink), flex: 1, border: `2px solid ${DC.gold}` }}>
+          <span style={{ fontSize: 20, color: DC.goldInk }}>模型排名前 10%</span>
+          <span style={{ fontSize: 36, fontWeight: 700, color: DC.goldInk }}>315 題</span>
+          <span style={{ fontSize: 19, color: DC.muted }}>人力只看這些</span>
+        </div>
+      </div>
+      <div style={{ border: `1px solid ${DC.border}`, borderRadius: 12, padding: "20px 28px", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>抓到率 R@10%</div>
+        <div style={{ fontSize: 30, color: DC.ink }}>
+          ＝ 前 315 題抓到的爭議題 ÷ 這 3,153 題裡的全部爭議題（774）
+        </div>
+        <div style={{ fontSize: 22, color: DC.muted }}>
+          隨便挑約 <b style={{ color: DC.ink }}>10%</b>・最好的方法 <b style={{ color: DC.goldInk }}>21.8%</b>・上限 315 ÷ 774＝<b style={{ color: DC.ink }}>40.7%</b>
+        </div>
+      </div>
+      <div style={{ fontSize: 19, color: DC.muted }}>
+        不用準確率：人力只夠看前 10%。題數為第 1 組隨機；每個方法都在同一批題目重做 5 次、逐次配對比較
       </div>
     </div>
   );
@@ -1504,49 +1094,11 @@ const deck: Deck = {
     },
     {
       layout: "custom",
-      nav: "任務類型",
-      num: "01",
-      eyebrow: "問題描述",
-      title: "任務類型：二元分類，再用機率排序",
-      render: TaskTypePage,
-    },
-    {
-      layout: "custom",
-      nav: "整體架構",
-      num: "01",
-      eyebrow: "問題描述",
-      title: "整體架構：資料從左到右走一遍",
-      titleNote: "第三人的答案全程鎖起來",
-      render: ArchPage,
-    },
-    {
-      layout: "custom",
-      nav: "數據收集",
+      nav: "資料與前處理",
       num: "02",
-      eyebrow: "數據收集",
-      title: "數據收集：GoEmotions，保留每個人各自的答案",
-      render: SourcePage,
-    },
-    {
-      layout: "custom",
-      nav: "資料分析",
-      num: "03",
-      eyebrow: "資料分析與前處理",
-      title: "資料分析：兩個發現",
-      callout: {
-        icon: "alert",
-        tone: "warning",
-        text: "發現 1：4–5 人標的題是「有爭議才加派人手」，人數本身就是答案，不能用。發現 2：前兩人同意哪個標籤，就是很強的線索。",
-      },
-      render: AnalysisPage,
-    },
-    {
-      layout: "custom",
-      nav: "前處理",
-      num: "03",
-      eyebrow: "資料分析與前處理",
-      title: "前處理：只留 3 人標的題，切分後藏起第三份",
-      render: PrepPage,
+      eyebrow: "數據收集・前處理",
+      title: "GoEmotions：只留 3 人標的題，切分後藏起第三份",
+      render: DataPrepPage,
     },
     {
       layout: "custom",
@@ -1575,61 +1127,27 @@ const deck: Deck = {
     },
     {
       layout: "custom",
-      nav: "超參數調整",
+      nav: "調參與 PCA",
       num: "04",
       eyebrow: "模型訓練",
-      title: "超參數調整：三個模型各自用交叉驗證選參數",
-      render: TunePage,
+      title: "超參數調整：交叉驗證選參數，PCA 選 64 維",
+      render: TunePcaPage,
     },
     {
       layout: "custom",
-      nav: "PCA 降維",
+      nav: "訓練曲線",
       num: "04",
       eyebrow: "模型訓練",
-      title: "PCA 降維：1,024 維壓成 64 維，只留一半的變異量",
-      render: PcaPage,
+      title: "訓練曲線：多訓練、多資料，都沒有更好",
+      render: CurvesPage,
     },
     {
       layout: "custom",
-      nav: "訓練過程",
-      num: "04",
-      eyebrow: "模型訓練",
-      title: "訓練過程：梯度提升樹一輪加一棵樹",
-      titleNote: "邏輯迴歸一次算到收斂，沒有一輪一輪的過程",
-      render: IterPage,
-    },
-    {
-      layout: "custom",
-      nav: "學習與驗證曲線",
-      num: "04",
-      eyebrow: "模型訓練",
-      title: "學習曲線與驗證曲線",
-      render: LearnPage,
-    },
-    {
-      layout: "custom",
-      nav: "課堂技術",
-      num: "04",
-      eyebrow: "模型訓練",
-      title: "課堂學到的技術，專題用在哪",
-      render: StackPage,
-    },
-    {
-      layout: "custom",
-      nav: "評估指標",
+      nav: "評估方式",
       num: "05",
       eyebrow: "模型評估",
-      title: "評估指標：只看前 10%，抓到幾成",
-      render: MetricPage,
-    },
-    {
-      layout: "custom",
-      nav: "評估範圍",
-      num: "05",
-      eyebrow: "模型評估",
-      title: "前兩人已經吵了的直接送；難的是看起來一致的",
-      titleNote: "後面的分數都在這 3,153 題上算",
-      render: RoutingPage,
+      title: "評估：只在難題上，看前 10% 抓到幾成",
+      render: MetricScopePage,
     },
     {
       layout: "custom",
@@ -1637,6 +1155,7 @@ const deck: Deck = {
       num: "05",
       eyebrow: "模型評估",
       title: "語意向量最好，但查表已經拿到大部分",
+      titleNote: "固定取排名前 10%，5 次平均",
       callout: {
         icon: "lightbulb",
         text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。字詞統計只多 0.8，語意向量多 3.2。",
@@ -1658,17 +1177,8 @@ const deck: Deck = {
       num: "05",
       eyebrow: "模型評估",
       title: "混淆矩陣：抓到的一樣多，語意向量誤報較少",
-      titleNote: "門檻由驗證集決定，5 次相加",
+      titleNote: "套用驗證集決定的門檻（不是固定前 10%），5 次相加",
       render: ConfusionPage,
-    },
-    {
-      layout: "custom",
-      nav: "分類報告",
-      num: "05",
-      eyebrow: "模型評估",
-      title: "分類報告：送去檢查的，一半以上真的有爭議",
-      titleNote: "門檻由驗證集決定，5 次相加",
-      render: ReportPage,
     },
     {
       layout: "custom",

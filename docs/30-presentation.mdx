@@ -1,9 +1,9 @@
 ---
 title: "期末簡報內容"
-description: "依課程規範六段撰寫的 12 分鐘發表內容，含講稿要點、數字、時間分配與 Q&A 準備"
+description: "依課程規範六段撰寫的 10 分鐘發表內容，含講稿要點、數字、時間分配與 Q&A 準備"
 tags: ["簡報", "期末發表", "課程規範"]
 createdAt: "2026-10-31"
-updatedAt: "2026-11-09"
+updatedAt: "2026-12-14"
 ---
 
 # 期末簡報內容
@@ -15,7 +15,7 @@ updatedAt: "2026-11-09"
 | 題目 | 部分標註下的標註分歧預測與複核排序 |
 | 機器學習任務 | **分類** |
 | 資料集來源 | GoEmotions（Google Research，Apache-2.0） |
-| 時間 | 12 分鐘 ＋ Q&A 3 分鐘 |
+| 時間 | 10 分鐘（2026-12-14 更正，原記為 12 分鐘）；投影片 14 頁，講稿約 8 分 15 秒 |
 | 發表日期 | 2026-12-14 或 2026-12-21，依學號排定（Q8 未公布，按最壞情況準備） |
 
 **本文件是衍生品。** 所有數字來自 [研究規格](./00-research-spec.mdx) 第 8 章與 [Dataset Card](./10-dataset-card-goemotions.mdx)；那邊改了，這邊要跟著改。不要在這裡訂新的研究決策。
@@ -26,12 +26,12 @@ updatedAt: "2026-11-09"
 
 | 段落 | 分鐘 | 這一段要讓聽眾記住什麼 |
 | --- | ---: | --- |
-| 1 問題描述 | 2.0 | 這是排序問題，不是分類準確率問題 |
-| 2 數據收集 | 1.5 | 多數資料集不保留個別標註，所以能用的很少 |
-| 3 資料分析與前處理 | 2.0 | 「標註數」本身會洩漏答案 |
-| 4 模型訓練 | 2.0 | 對照組選錯會誇大模型的功勞 |
+| 1 問題描述 | 1.0 | 這是排序問題，不是分類準確率問題 |
+| 2 數據收集 | 1.0 | 多數資料集不保留個別標註，所以能用的很少 |
+| 3 資料分析與前處理 | 1.0 | 「標註數」本身會洩漏答案 |
+| 4 模型訓練 | 2.5 | 對照組選錯會誇大模型的功勞 |
 | 5 模型評估 | 3.0 | **全場重點**：指標飽和、查表逼近、配對比較 |
-| 6 結論 | 1.5 | 建議不要上模型 |
+| 6 結論 | 1.0 | 建議不要上模型 |
 
 ### 視覺化
 
@@ -105,7 +105,7 @@ updatedAt: "2026-11-09"
 | 配對比較斜線圖 | 0:30 |
 | 錯誤分析：只送 neutral | 0:30 |
 
-## 1. 問題描述（2 分鐘）
+## 1. 問題描述（1 分鐘）
 
 ### 開場：一個每天都在發生的狀況
 
@@ -161,7 +161,7 @@ import AnnotationRevealSetup from '@notes/components/annotation-reveal-setup'
   <AnnotationRevealSetup client:idle />
 </GeneratedFrame>
 
-## 2. 數據收集（1.5 分鐘）
+## 2. 數據收集（1 分鐘）
 
 ### 關鍵限制：多數公開資料集不能用
 
@@ -197,7 +197,7 @@ import AnnotationRevealSetup from '@notes/components/annotation-reveal-setup'
 
 GoEmotions 除了授權乾淨，目標分布也最平衡，所以這個改動不是退讓。
 
-## 3. 資料分析與前處理（2 分鐘）
+## 3. 資料分析與前處理（1 分鐘）
 
 ### 資料長什麼樣
 
@@ -278,7 +278,7 @@ import AnnotationCountLeakage from '@notes/components/annotation-count-leakage'
 
 > TF-IDF **刻意沒有移除 stopwords**。文字中位數只有 60 個字元，而 not、maybe、but 這些詞本身就是「這句話有歧義」的訊號——移掉等於把要預測的東西丟掉。
 
-## 4. 模型訓練（2 分鐘）
+## 4. 模型訓練（2.5 分鐘）
 
 ### 四層階梯，由笨到聰明
 
@@ -520,7 +520,7 @@ import NeutralOnlyFlagging from '@notes/components/neutral-only-flagging'
   <NeutralOnlyFlagging client:idle />
 </GeneratedFrame>
 
-## 6. 結論（1.5 分鐘）
+## 6. 結論（1 分鐘）
 
 ### 回答原本的問題
 
