@@ -160,67 +160,9 @@ function ProblemPage({ area }: CustomSlideProps) {
 // ── 02 數據收集 ─────────────────────────────────────────────
 // 數字取自 Dataset Card：來源與授權見 1.1，標註數分組見 3.3（去重前）。
 
-const SOURCE_FACTS: { k: string; v: ReactNode }[] = [
-  { k: "來源", v: <>GoEmotions（Google Research）<br />Reddit 留言，Apache-2.0 授權</> },
-  { k: "整理", v: <>TID-8 goemotions-atr<br />27 種情緒壓成 正面／負面／模糊／中立</> },
-  { k: "特點", v: <>保留<b>每個人各自的答案</b><br />多數資料集只給投票結果；丟掉 author 欄位</> },
-];
-
 // ── 03 前處理 ───────────────────────────────────────────────
 
 // 漏斗表：長條寬度與題數成比例（57,703 為 100%）；切分列畫 70／15／15 三段，藏答案列畫 2 露 1 藏。
-
-type PrepRow = { step: string; left: string; bar: ReactNode; why: ReactNode; tone?: "gold" };
-
-const BAR_H = 26;
-const barBox = (pct: number, color: string) => (
-  <div style={{ width: `${pct}%`, height: BAR_H, background: color, borderRadius: 4 }} />
-);
-
-const PREP_ROWS: PrepRow[] = [
-  { step: "下載", left: "57,703 題", bar: barBox(100, DC.line), why: "每題 1 到 5 人標" },
-  {
-    step: "只留恰好 3 人標",
-    left: "31,766 題",
-    bar: barBox(55, DC.navy),
-    why: (
-      <>
-        1–2 人：湊不出第三人
-        <br />
-        <span style={{ color: DC.red, fontWeight: 700 }}>4–5 人：人數洩漏答案（85% 以上有爭議）</span>
-      </>
-    ),
-  },
-  { step: "去掉重複文字", left: "31,603 題", bar: barBox(54.8, DC.navy), why: "去掉 163 筆" },
-  {
-    step: "以題目為單位切分",
-    left: "70／15／15",
-    bar: (
-      <div style={{ width: "54.8%", display: "flex", gap: 3 }}>
-        {[["70%", DC.navy], ["15%", DC.muted], ["15%", DC.gold]].map(([w, c], i) => (
-          <div key={i} style={{ width: w, height: BAR_H, background: c, borderRadius: 4 }} />
-        ))}
-      </div>
-    ),
-    why: "訓練／驗證／測試，同一題不跨兩邊",
-  },
-  {
-    step: "藏答案",
-    left: "露 2 藏 1",
-    bar: (
-      <div style={{ display: "flex", gap: 6 }}>
-        {[0, 1].map((i) => (
-          <div key={i} style={{ width: 44, height: BAR_H, background: DC.navy, borderRadius: 4 }} />
-        ))}
-        <div style={{ width: 44, height: BAR_H, background: DC.goldSoft, border: `2px dashed ${DC.gold}`, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>
-          <Lock size={16} color={DC.goldInk} />
-        </div>
-      </div>
-    ),
-    why: "隨機挑哪兩人露出，換 5 組重做",
-    tone: "gold",
-  },
-];
 
 // ── 03 資料長相：前處理前後 ─────────────────────────────────
 // 取自 data/raw/goemotions-atr-*.parquet 與 artifacts/manifests/（reveal_seed0、split）。
@@ -278,80 +220,23 @@ function DataTable({ head, widths, children, title, sub }: { head: string[]; wid
 
 const MONO = "'JetBrains Mono', 'SFMono-Regular', Menlo, monospace";
 
-function DataPage({ area }: CustomSlideProps) {
-  const cell = { padding: "5px 10px", borderBottom: `1px solid ${DC.border}`, verticalAlign: "top" as const, lineHeight: 1.35 };
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 64px 1.12fr", alignItems: "start", height: area.h, gap: 0 }}>
-      <DataTable
-        title="前處理前：一列 ＝ 一個人的一份標註"
-        sub="193,633 列 × 41 欄（另有 author、subreddit、27 個情緒 0／1 欄…）"
-        head={["uid", "question（留言）", "標註者", "answer"]}
-        widths={["16%", "50%", "14%", "20%"]}
-      >
-        {RAW_ROWS.map((r, i) => {
-          const first = Boolean(r.text);
-          const style = {
-            ...cell,
-            borderTop: first && i > 0 ? `2px solid ${DC.line}` : undefined,
-            color: r.out ? DC.muted : undefined,
-            textDecoration: r.out ? "line-through" : undefined,
-            background: r.out ? DC.redSoft : undefined,
-          };
-          return (
-            <tr key={i}>
-              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{first ? r.id : "〃"}</td>
-              <td style={style}>{r.text ?? "〃"}</td>
-              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.who}</td>
-              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.ans}</td>
-            </tr>
-          );
-        })}
-      </DataTable>
-      <div style={{ alignSelf: "center", textAlign: "center", color: DC.navy, fontSize: 44, fontWeight: 700 }}>→</div>
-      <DataTable
-        title="前處理後：一列 ＝ 一題"
-        sub="31,603 列；模型只看「留言 ＋ 露出的 2 份」，第 3 份只用來算答案"
-        head={["留言", "露出 2 份", "藏起", "有爭議", "切分"]}
-        widths={["37%", "20%", "19%", "11%", "13%"]}
-      >
-        {ITEM_ROWS.map((r) => {
-          const bg = r.tone === "gold" ? DC.goldSoft : undefined;
-          const style = { ...cell, background: bg, borderTop: `2px solid ${DC.line}` };
-          return (
-            <Fragment key={r.id}>
-              <tr>
-                <td style={style}>{r.text}</td>
-                <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>
-                  {r.shown[0]}
-                  <br />
-                  {r.shown[1]}
-                </td>
-                <td style={{ ...style, fontFamily: MONO, fontSize: 16, color: DC.goldInk, whiteSpace: "nowrap" }}><Lock size={14} style={{ marginRight: 4, verticalAlign: -1 }} />{r.hidden}</td>
-                <td style={{ ...style, fontWeight: 700, fontSize: 22, color: r.z ? DC.red : DC.muted }}>{r.z}</td>
-                <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.split}</td>
-              </tr>
-              <tr>
-                <td colSpan={5} style={{ ...cell, background: bg, paddingTop: 0, fontSize: 16, color: r.tone === "gold" ? DC.goldInk : DC.muted, fontWeight: r.tone === "gold" ? 700 : 400 }}>
-                  ↳ {r.note}
-                </td>
-              </tr>
-            </Fragment>
-          );
-        })}
-        <tr>
-          <td colSpan={5} style={{ ...cell, borderTop: `2px solid ${DC.line}`, background: DC.redSoft, color: DC.muted, fontSize: 16 }}>
-            eesvtkt：5 人標，人數會洩漏答案 → 整題排除，不會出現在這張表
-          </td>
-        </tr>
-      </DataTable>
-    </div>
-  );
-}
-
 // ── 6 方法 ──────────────────────────────────────────────────
 // 查表的四列分歧率取自研究規格 8.4（同意標籤先驗）。
 
 // 表格：方法 4、5 各只和方法 3 差一格，那一格用金底標出。
+
+// 模型名稱的英文對照（簡報的方法表與調參表共用）
+const MODEL_EN: Record<string, string> = { "TF-IDF＋邏輯迴歸": "Logistic Regression", "TF-IDF＋梯度提升樹": "Gradient Boosting", "BGE-M3＋邏輯迴歸": "Logistic Regression" };
+
+function ModelName({ name }: { name: string }) {
+  const en = MODEL_EN[name];
+  return (
+    <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <span>{name}</span>
+      {en && <span style={{ fontSize: "0.72em", fontWeight: 400, color: DC.muted }}>{en}</span>}
+    </span>
+  );
+}
 
 type MethodRow = { n: string; name: string; text: string; clf: string; train: string; base?: boolean; changed?: "text" | "clf"; tag?: string };
 
@@ -376,7 +261,7 @@ function MethodPage({ area }: CustomSlideProps) {
         ))}
         {METHOD_ROWS.map((r) => {
           const base = {
-            padding: "20px 14px",
+            padding: "13px 14px",
             borderTop: `1px solid ${DC.border}`,
             fontSize: 25,
             color: r.base ? DC.muted : DC.ink,
@@ -388,7 +273,9 @@ function MethodPage({ area }: CustomSlideProps) {
           return (
             <Fragment key={r.n}>
               <div style={{ ...base, fontWeight: 700, color: r.base ? DC.muted : DC.navy, justifyContent: "center" }}>{r.n}</div>
-              <div style={{ ...base, fontWeight: 700 }}>{r.name}</div>
+              <div style={{ ...base, fontWeight: 700 }}>
+                <ModelName name={r.name} />
+              </div>
               <div style={{ ...base, ...hi("text") }}>{r.text}</div>
               <div style={{ ...base, ...hi("clf") }}>{r.clf}</div>
               <div style={base}>{r.train}</div>
@@ -964,48 +851,6 @@ function FinalPage({ area }: CustomSlideProps) {
 // ── 14 頁版本的合併頁 ───────────────────────────────────────
 
 // 數據收集＋前處理（原 4、5、6、7）：來源三行 ＋ 漏斗 ＋ 切分與藏答案。
-function DataPrepPage({ area }: CustomSlideProps) {
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", gap: 26, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "flex", gap: 48, flex: 1 }}>
-        <div style={{ width: 560, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 26 }}>
-          {SOURCE_FACTS.map((f) => (
-            <div key={f.k} style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
-              <div style={{ width: 64, flex: "none", fontSize: 24, fontWeight: 700, color: DC.navy }}>{f.k}</div>
-              <div style={{ fontSize: 22, lineHeight: 1.5, color: DC.ink }}>{f.v}</div>
-            </div>
-          ))}
-        </div>
-        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "220px 1fr", columnGap: 24, alignContent: "center" }}>
-          {PREP_ROWS.slice(0, 3).map((r) => (
-            <Fragment key={r.step}>
-              <div style={{ borderTop: `1px solid ${DC.border}`, padding: "14px 0", fontSize: 24, fontWeight: 700, color: DC.ink, display: "flex", alignItems: "center" }}>{r.step}</div>
-              <div style={{ borderTop: `1px solid ${DC.border}`, padding: "14px 0", display: "flex", flexDirection: "column", gap: 6 }}>
-                <span style={{ fontSize: 30, fontWeight: 700, color: DC.navy }}>{r.left}</span>
-                <span style={{ fontSize: 19, lineHeight: 1.4 }}>{r.why}</span>
-                {r.bar}
-              </div>
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "16px 28px", fontSize: 24, color: DC.ink }}>
-        <span>以<b>題目</b>為單位切 <b>70／15／15</b></span>
-        <span style={{ color: DC.navy, fontWeight: 700 }}>→</span>
-        <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ width: 34, height: 22, background: DC.navy, borderRadius: 4 }} />
-          <span style={{ width: 34, height: 22, background: DC.navy, borderRadius: 4 }} />
-          <span style={{ width: 34, height: 22, border: `2px dashed ${DC.gold}`, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>
-            <Lock size={14} color={DC.goldInk} />
-          </span>
-        </span>
-        <span>
-          <b style={{ color: DC.goldInk }}>露 2 藏 1</b>：第 3 份只用來算答案，不進特徵
-        </span>
-      </div>
-    </div>
-  );
-}
 
 // 調參＋PCA（原 11、12）：最佳設定表 ＋ 小型累積解釋變異量圖。
 function TunePcaPage({ area }: CustomSlideProps) {
@@ -1026,7 +871,9 @@ function TunePcaPage({ area }: CustomSlideProps) {
           ))}
           {TUNE_ROWS.map((r) => (
             <Fragment key={r.name}>
-              <div style={{ ...cell, fontWeight: 700, color: DC.ink }}>{r.name}</div>
+              <div style={{ ...cell, fontWeight: 700, color: DC.ink }}>
+                <ModelName name={r.name} />
+              </div>
               <div style={cell}>{r.best}</div>
               <div style={num}>{r.cv}</div>
               <div style={num}>{r.test}</div>
@@ -1132,6 +979,116 @@ function ArchPage({ dark, live, area }: CustomSlideProps) {
   );
 }
 
+// 資料＋前處理＋資料長相（原 3、4 頁合併）：上半部橫向漏斗，下半部只用開場那則留言（ed8cext）
+// 對照前處理前後，另附一題 5 人標被排除的例子。
+
+const FUNNEL: { n: string; k: string; why: ReactNode; tone?: "red" | "gold" }[] = [
+  { n: "57,703 題", k: "下載", why: "每題 1–5 人標" },
+  { n: "31,766 題", k: "只留 3 人標", why: <span style={{ color: DC.red, fontWeight: 700 }}>4–5 人：人數洩漏答案</span>, tone: "red" },
+  { n: "31,603 題", k: "去掉重複文字", why: "少 163 筆" },
+  { n: "70%／15%／15%", k: "以題目切分", why: "同一題不跨兩邊" },
+  { n: "露 2 藏 1", k: "藏答案", why: "第 3 份只算答案", tone: "gold" },
+];
+
+function DataMergedPage({ area }: CustomSlideProps) {
+  const cell = { padding: "6px 10px", borderBottom: `1px solid ${DC.border}`, verticalAlign: "top" as const, lineHeight: 1.35 };
+  const mono = { fontFamily: MONO, fontSize: 17 };
+  const raw = RAW_ROWS.filter((r) => r.id === "ed8cext" || r.id === "eesvtkt");
+  const item = ITEM_ROWS.find((r) => r.id === "ed8cext") as ItemRow;
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ fontSize: 21, color: DC.muted }}>
+        來源：<b style={{ color: DC.ink }}>GoEmotions</b>（Google Research，Reddit 留言，Apache-2.0）・TID-8 整理成 4 類情緒，<b style={{ color: DC.ink }}>保留每個人各自的答案</b>
+      </div>
+      <div style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
+        {FUNNEL.map((f, i) => (
+          <Fragment key={f.k}>
+            {i > 0 && <div style={{ alignSelf: "center", fontSize: 28, fontWeight: 700, color: DC.navy }}>→</div>}
+            <div
+              style={{
+                flex: 1,
+                borderRadius: 12,
+                padding: "12px 14px",
+                border: `2px solid ${f.tone === "gold" ? DC.gold : DC.navy}`,
+                background: f.tone === "gold" ? DC.goldSoft : DC.white,
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+              }}
+            >
+              <span style={{ fontSize: 18, color: f.tone === "gold" ? DC.goldInk : DC.navy, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                {f.tone === "gold" && <Lock size={15} />}
+                {f.k}
+              </span>
+              <span style={{ fontSize: 28, fontWeight: 700, color: f.tone === "gold" ? DC.goldInk : DC.ink, whiteSpace: "nowrap" }}>{f.n}</span>
+              <span style={{ fontSize: 17, color: DC.muted }}>{f.why}</span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 56px 1fr", alignItems: "start", flex: 1 }}>
+        <DataTable
+          title="前處理前：一列 ＝ 一人一份標註"
+          sub="193,633 列 × 41 欄"
+          head={["uid", "留言", "標註者", "answer"]}
+          widths={["17%", "47%", "14%", "22%"]}
+        >
+          {raw.map((r, i) => {
+            const first = Boolean(r.text);
+            const st = {
+              ...cell,
+              borderTop: first && i > 0 ? `2px solid ${DC.line}` : undefined,
+              color: r.out ? DC.muted : undefined,
+              textDecoration: r.out ? "line-through" : undefined,
+              background: r.out ? DC.redSoft : undefined,
+            };
+            return (
+              <tr key={i}>
+                <td style={{ ...st, ...mono }}>{first ? r.id : "〃"}</td>
+                <td style={st}>{r.text ?? "〃"}</td>
+                <td style={{ ...st, ...mono }}>{r.who}</td>
+                <td style={{ ...st, ...mono }}>{r.ans}</td>
+              </tr>
+            );
+          })}
+        </DataTable>
+        <div style={{ textAlign: "center", color: DC.navy, fontSize: 40, fontWeight: 700, alignSelf: "center" }}>→</div>
+        <DataTable
+          title="前處理後：一列 ＝ 一題"
+          sub="31,603 列"
+          head={["留言", "露出 2 份", "藏起", "有歧見", "切分"]}
+          widths={["36%", "21%", "18%", "12%", "13%"]}
+        >
+          <tr>
+            <td style={{ ...cell, background: DC.goldSoft }}>{item.text}</td>
+            <td style={{ ...cell, ...mono, background: DC.goldSoft }}>
+              {item.shown[0]}
+              <br />
+              {item.shown[1]}
+            </td>
+            <td style={{ ...cell, ...mono, background: DC.goldSoft, color: DC.goldInk, whiteSpace: "nowrap" }}>
+              <Lock size={14} style={{ marginRight: 4, verticalAlign: -1 }} />
+              {item.hidden}
+            </td>
+            <td style={{ ...cell, background: DC.goldSoft, fontWeight: 700, fontSize: 24, color: DC.red }}>{item.z}</td>
+            <td style={{ ...cell, ...mono, background: DC.goldSoft }}>{item.split}</td>
+          </tr>
+          <tr>
+            <td colSpan={5} style={{ ...cell, background: DC.goldSoft, fontSize: 17, color: DC.goldInk, fontWeight: 700 }}>
+              ↳ 看似一致，其實有歧見：要猜的就是這種
+            </td>
+          </tr>
+          <tr>
+            <td colSpan={5} style={{ ...cell, borderTop: `2px solid ${DC.line}`, background: DC.redSoft, color: DC.muted, fontSize: 17 }}>
+              eesvtkt：5 人標 → 整題排除，不會出現在這張表
+            </td>
+          </tr>
+        </DataTable>
+      </div>
+    </div>
+  );
+}
+
 const deck: Deck = {
   slug: "30-presentation",
   title: "部分標註下的標註分歧預測與複核排序",
@@ -1167,18 +1124,9 @@ const deck: Deck = {
       layout: "custom",
       nav: "資料與前處理",
       num: "02",
-      eyebrow: "數據收集・前處理",
-      title: "GoEmotions：只留 3 人標的題，切分後藏起第三份",
-      render: DataPrepPage,
-    },
-    {
-      layout: "custom",
-      nav: "資料長相",
-      num: "03",
-      eyebrow: "資料分析與前處理",
-      title: "資料長這樣：前處理前後各看幾筆",
-      titleNote: "露出哪兩份以第 1 組隨機為例",
-      render: DataPage,
+      eyebrow: "數據收集・資料分析與前處理",
+      title: "資料：只留 3 人標的題，露 2 份、藏 1 份",
+      render: DataMergedPage,
     },
     {
       layout: "custom",
