@@ -147,7 +147,7 @@ function ProblemPage({ area }: CustomSlideProps) {
         <div style={stat}>
           <div style={{ width: 150, fontSize: 30, fontWeight: 700, color: DC.navy }}>任務</div>
           <div style={{ fontSize: 26 }}>
-            用留言和兩份標註做<b>二元分類</b>，依機率排序，人力只複核前 10%
+            用留言和兩份標註做<b>二元分類</b>；在前兩人一致的題目中，複核模型排名前 10%
             <div style={{ fontSize: 20, color: DC.muted, marginTop: 4 }}>不是回歸、不是集群；降維只用在前處理</div>
           </div>
         </div>
@@ -481,7 +481,7 @@ function FlowPage({ area }: CustomSlideProps) {
 // ── 04 超參數調整 ───────────────────────────────────────────
 // 格線取自 src/splitsense/models.py；最佳參數、CV 分數與耗時取自研究規格 8.4.1。
 
-// 表格：一列一個模型；CV 與測試兩欄並排，看得出沒有過擬合。
+// 表格：一列一個模型；CV 與測試兩欄並排。
 
 const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode; cv: string; test: string }[] = [
   {
@@ -670,7 +670,7 @@ function ResultsPage({ area }: CustomSlideProps) {
   const plotH = area.h - 150;
   return (
     <div style={{ height: area.h, display: "flex", flexDirection: "column", fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ fontSize: 26, fontWeight: 700, color: DC.ink }}>抓到率 R@10%（測試集難題 3,153 題，5 次平均）</div>
+      <div style={{ fontSize: 26, fontWeight: 700, color: DC.ink }}>Recall@10%（各次取前兩人一致題目的前 10%，五次平均）</div>
       <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 56, padding: "0 40px", borderBottom: `2px solid ${DC.line}` }}>
         {RESULTS.map((d) => {
           const best = d.r === Math.max(...RESULTS.map((x) => x.r));
@@ -911,14 +911,14 @@ const FINAL_ROWS: { k: string; v: ReactNode; gold?: boolean }[] = [
     k: "建議",
     v: (
       <>
-        先用查表；要上模型就<b style={{ color: DC.goldInk }}>換語意向量（+2.45，5／5）</b>，換分類器沒用（+0.05，2／5）
+        先用查表；要上模型就<b style={{ color: DC.goldInk }}>換語意向量（+2.45，5／5）</b>；把邏輯迴歸換成梯度提升樹，平均只提升 0.05 個百分點（2／5）
       </>
     ),
     gold: true,
   },
   { k: "學到", v: <>資料會偷給答案（標註人數）・分數會失靈（改在難題上比）・對照組要夠強（比查表）</> },
   { k: "課堂技術", v: <>邏輯迴歸輸出機率・Pipeline ＋ GridSearchCV・PCA 降維・混淆矩陣與分類報告</> },
-  { k: "還不夠", v: <>上限 40.7%，開場那則留言也沒抓到；下一步加入標註者歷史、做繁體中文資料</> },
+  { k: "還不夠", v: <>以第 1 組為例，固定複核前 10% 時理論上限 40.7%，開場那則也沒抓到；下一步加入標註者歷史、做繁體中文資料</> },
 ];
 
 function FinalPage({ area }: CustomSlideProps) {
@@ -1032,7 +1032,7 @@ function TunePcaPage({ area }: CustomSlideProps) {
             </Fragment>
           ))}
         </div>
-        <div style={{ fontSize: 20, color: DC.muted }}>CV 和測試分數接近，沒有過擬合（R@10%，%）</div>
+        <div style={{ fontSize: 20, color: DC.muted }}>測試分數與交叉驗證結果接近（R@10%，%）</div>
       </div>
       <div style={{ width: rightW, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
         <LineFig
@@ -1202,7 +1202,6 @@ const deck: Deck = {
       num: "03",
       eyebrow: "資料分析與前處理",
       title: "整體架構：從兩份標註到複核排序",
-      titleNote: "點方框，相關的線會亮起來",
       render: ArchPage,
     },
     {
@@ -1251,7 +1250,7 @@ const deck: Deck = {
       num: "05",
       eyebrow: "模型評估",
       title: "語意向量最好，但查表已經拿到大部分",
-      titleNote: "固定取排名前 10%，5 次平均",
+      titleNote: "各次取前兩人一致題目的前 10%，結果取五次平均",
       callout: {
         icon: "lightbulb",
         text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。字詞統計只多 0.8，語意向量多 3.2。",
