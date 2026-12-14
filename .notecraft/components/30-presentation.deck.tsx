@@ -358,8 +358,8 @@ type MethodRow = { n: string; name: string; text: string; clf: string; train: st
 const METHOD_ROWS: MethodRow[] = [
   { n: "1", name: "隨便排", text: "—（什麼都不看）", clf: "—", train: "不用", base: true },
   { n: "2", name: "查表", text: "前兩人同意哪個標籤（都說中立：43.8% 會翻盤）", clf: "—", train: "不用", base: true },
-  { n: "3", name: "字詞統計＋邏輯迴歸", text: "TF-IDF：出現哪些字", clf: "邏輯迴歸", train: "要" },
-  { n: "4", name: "字詞統計＋梯度提升樹", text: "TF-IDF", clf: "梯度提升樹", train: "要", changed: "clf", tag: "換分類器" },
+  { n: "3", name: "TF-IDF＋邏輯迴歸", text: "TF-IDF（字詞統計）：出現哪些字", clf: "邏輯迴歸", train: "要" },
+  { n: "4", name: "TF-IDF＋梯度提升樹", text: "TF-IDF", clf: "梯度提升樹", train: "要", changed: "clf", tag: "換分類器" },
   { n: "5", name: "BGE-M3＋邏輯迴歸", text: "BGE-M3（語意向量）：整句的意思", clf: "邏輯迴歸", train: "要", changed: "text", tag: "換看文字的方式" },
 ];
 
@@ -426,7 +426,7 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
     k: "變成數字",
     v: (
       <>
-        字詞統計 TF-IDF：<b>31,451</b> 個數字（每個字或兩字詞一欄）
+        TF-IDF：<b>31,451</b> 個數字（每個字或兩字詞一欄）
         <br />
         或 BGE-M3：<b>1,024</b> 個 → PCA 壓成 <b>64</b> 個
       </>
@@ -486,7 +486,7 @@ function FlowPage({ area }: CustomSlideProps) {
 
 const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode; cv: string; test: string }[] = [
   {
-    name: "字詞統計＋邏輯迴歸",
+    name: "TF-IDF＋邏輯迴歸",
     grid: <>C（6 個值）× class_weight（2）</>,
     cost: "12 組・13 秒",
     best: <>C＝0.003、不加權</>,
@@ -494,7 +494,7 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     test: "19.3",
   },
   {
-    name: "字詞統計＋梯度提升樹",
+    name: "TF-IDF＋梯度提升樹",
     grid: <>learning_rate（2）× max_depth（2）</>,
     cost: "4 組・111 秒",
     best: <>0.05、深度 3</>,
@@ -660,7 +660,7 @@ const LEARN: { f: number; tfidf: number; bge: number }[] = [
 const RESULTS = [
   { m: "隨便排", r: 9.5 },
   { m: "查表", r: 18.5 },
-  { m: "字詞統計", r: 19.3 },
+  { m: "TF-IDF", r: 19.3 },
   { m: "更複雜的模型", r: 19.4 },
   { m: "BGE-M3", r: 21.8 },
 ];
@@ -712,7 +712,7 @@ function PairedPage({ dark, live, area }: CustomSlideProps) {
       <Chart
         dark={dark}
         live={live}
-        heading="跟「字詞統計 ＋ 邏輯迴歸」比，每一次多抓到幾個百分點"
+        heading="跟「TF-IDF ＋ 邏輯迴歸」比，每一次多抓到幾個百分點"
         variant="bar"
         data={PAIRED_DIFF}
         categoryKey="run"
@@ -797,7 +797,7 @@ function ConfusionPage({ area }: CustomSlideProps) {
   return (
     <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: FONT_TC, color: DC.body }}>
       <div style={{ display: "flex", justifyContent: "space-around" }}>
-        <CmFigure title="字詞統計 ＋ 邏輯迴歸" m={[[11050, 845], [3110, 786]]} sub={CM_SUB} />
+        <CmFigure title="TF-IDF ＋ 邏輯迴歸" m={[[11050, 845], [3110, 786]]} sub={CM_SUB} />
         <CmFigure title="BGE-M3 ＋ 邏輯迴歸" m={[[11185, 710], [3105, 791]]} sub={CM_SUB} />
       </div>
       <div style={{ display: "flex", gap: 24 }}>
@@ -850,7 +850,7 @@ function ErrorPage({ area }: CustomSlideProps) {
   const leftW = 560;
   const bars = [
     { k: "隨便挑", v: 46.5, c: DC.line },
-    { k: "字詞統計", v: 48.2, c: DC.navy },
+    { k: "TF-IDF", v: 48.2, c: DC.navy },
     { k: "BGE-M3", v: 52.7, c: DC.gold },
   ];
   const ex = [
@@ -1090,7 +1090,7 @@ function CurvesPage({ area }: CustomSlideProps) {
         yTicks={[18, 19, 20, 21, 22, 23]}
         yFmt={pct}
         series={[
-          { label: "字詞統計", color: DC.line, dots: true, pts: LEARN.map((r) => [r.f, r.tfidf]) },
+          { label: "TF-IDF", color: DC.line, dots: true, pts: LEARN.map((r) => [r.f, r.tfidf]) },
           { label: "BGE-M3", color: DC.navy, dots: true, pts: LEARN.map((r) => [r.f, r.bge]) },
         ]}
       />
@@ -1237,7 +1237,7 @@ const deck: Deck = {
       titleNote: "各次取前兩人一致題目的前 10%，結果取五次平均",
       callout: {
         icon: "lightbulb",
-        text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。字詞統計只多 0.8，BGE-M3 多 3.2。",
+        text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。TF-IDF 只多 0.8，BGE-M3 多 3.2。",
       },
       render: ResultsPage,
     },
