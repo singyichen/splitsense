@@ -399,14 +399,14 @@ import MetricSaturation from '@notes/components/metric-saturation'
 id: review-routing-flow
 type: diagram
 prompt: |
-  逐步揭露的流程圖，說明實際部署時複核工作如何分流：標註進來（4,741 題）→ 判斷前兩人是否一致 → 否（1,588 題、33.5%）直接送複核、不需要模型 →是（3,153 題、66.5%）交給模型排序、取前 10%（315 題）→ 兩條路匯入人工複核佇列。用三個步驟分段點選，讓讀者理解為什麼「難題組」才是正確的評估範圍。
-caption: 逐步點選：為什麼模型只需要處理「看起來一致」的那批
+  橫向互動流程圖，與 experiment-architecture 同一套視覺語言（lib/node-diagram），說明實際部署時複核工作如何分流：標註進來（4,741 題）→ 前兩人一致嗎？→ 否（1,588 題、33.5%，金色「不需要模型」）直接送複核 → 是（3,153 題、66.5%，其中 24.7% 有歧見，藍色「模型負責」）交給模型排序、取前 10%（315 題）→ 兩條路匯入人工複核佇列。點方框：相關箭頭亮起，右側面板說明為什麼「難題組」才是正確的評估範圍。禁用 emoji。
+caption: 點方框看說明：為什麼模型只需要處理「看起來一致」的那批
 status: generated
 */}
 
 import ReviewRoutingFlow from '@notes/components/review-routing-flow'
 
-<GeneratedFrame id="review-routing-flow" type="diagram" prompt={"逐步揭露的流程圖，說明實際部署時複核工作如何分流：標註進來（4,741 題）→ 判斷前兩人是否一致 → 否（1,588 題、33.5%）直接送複核、不需要模型 →是（3,153 題、66.5%）交給模型排序、取前 10%（315 題）→ 兩條路匯入人工複核佇列。用三個步驟分段點選，讓讀者理解為什麼「難題組」才是正確的評估範圍。"} caption="逐步點選：為什麼模型只需要處理「看起來一致」的那批">
+<GeneratedFrame id="review-routing-flow" type="diagram" prompt={"橫向互動流程圖，與 experiment-architecture 同一套視覺語言（lib/node-diagram），說明實際部署時複核工作如何分流：標註進來（4,741 題）→ 前兩人一致嗎？→ 否（1,588 題、33.5%，金色「不需要模型」）直接送複核 → 是（3,153 題、66.5%，其中 24.7% 有歧見，藍色「模型負責」）交給模型排序、取前 10%（315 題）→ 兩條路匯入人工複核佇列。點方框：相關箭頭亮起，右側面板說明為什麼「難題組」才是正確的評估範圍。禁用 emoji。"} caption="點方框看說明：為什麼模型只需要處理「看起來一致」的那批">
   <ReviewRoutingFlow client:idle />
 </GeneratedFrame>
 

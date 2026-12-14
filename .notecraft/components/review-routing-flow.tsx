@@ -1,148 +1,119 @@
-import { useState } from "react";
+import { NodeDiagram } from "./lib/node-diagram";
+import type { DEdge, DNode } from "./lib/node-diagram";
 
-const NAVY = "#1b4f9c";
-const NAVY_SOFT = "#d6e4f5";
-const GOLD = "#ed9b26";
-const GOLD_SOFT = "#fbe7c6";
-const GREY = "#9aa6b8";
-const GREY_SOFT = "#eef1f6";
-const INK = "#262e3d";
-const MUTED = "#6c798e";
+// 複核分流：為什麼「難題組」才是正確的評估範圍。與 experiment-architecture、pipeline-container-view
+// 同一套視覺語言（lib/node-diagram）。橫向排版，好放進簡報的評估頁。
+// 金色＝不需要模型（前兩人已不一致，必然有歧見）；藍色＝模型負責（看起來一致的那批）。
+// 點方框：相關箭頭亮起、其他淡掉；panel 開著時右側顯示說明。
+// 題數為 reveal seed 0：測試集 4,741 題 → 不一致 1,588（33.5%）／一致 3,153（66.5%，其中 24.7% 有歧見）→ 前 10%＝315 題。
 
-type Step = { title: string; note: string; lit: string[] };
-
-const STEPS: Step[] = [
+const NODES: DNode[] = [
   {
-    title: "1　標註陸續進來",
-    note: "測試集 4,741 題。每題已有前兩人的標註，第三份還沒到。",
-    lit: ["in", "gate"],
+    id: "in",
+    kind: "external",
+    type: "測試集",
+    title: "標註陸續進來",
+    sub: ["4,741 題", "每題已有前兩人的答案"],
+    desc: "測試集 4,741 題。每題已經有前兩人的標註，第三份還沒到（實驗裡是藏起來）。",
+    x: 16,
+    y: 115,
+    w: 240,
+    h: 120,
   },
   {
-    title: "2　前兩人已經不一致的，直接送複核",
-    note: "1,588 題（33.5%）。這批百分之百有分歧——是定義，不需要模型判斷。",
-    lit: ["in", "gate", "no", "review"],
+    id: "gate",
+    kind: "step",
+    type: "決策",
+    title: "前兩人一致嗎？",
+    sub: ["只看露出的 2 份"],
+    desc: "只看露出的兩份標註，就能把題目分成兩批，不需要任何模型。",
+    x: 320,
+    y: 130,
+    w: 220,
+    h: 90,
   },
   {
-    title: "3　看起來一致的，才交給模型排序",
-    note: "3,153 題（66.5%），其中 24.7% 其實有分歧。模型在這裡排序，取前 10%（315 題）。",
-    lit: ["in", "gate", "yes", "model", "topk", "review"],
+    id: "no",
+    kind: "gold",
+    type: "不需要模型",
+    title: "直接送複核",
+    sub: ["1,588 題（33.5%）", "100% 有歧見"],
+    desc: "前兩人已經不一致，這題必然有歧見——這是定義，不需要模型判斷，直接送複核。把它們算進評估，所有方法都一樣好，分數會飽和、分不出高下。",
+    x: 620,
+    y: 10,
+    w: 300,
+    h: 120,
+  },
+  {
+    id: "model",
+    kind: "emph",
+    type: "模型負責",
+    title: "模型排序",
+    sub: ["3,153 題（66.5%）", "其中 24.7% 有歧見"],
+    desc: "前兩人看起來一致，但約四分之一第三人其實不同。這批才是要解的難題，模型依「有歧見」的機率排序。",
+    x: 620,
+    y: 220,
+    w: 300,
+    h: 120,
+  },
+  {
+    id: "topk",
+    kind: "step",
+    type: "人力只看",
+    title: "取前 10%",
+    sub: ["315 題"],
+    desc: "人力只夠複核前 10%，也就是 315 題。Recall@10% 就是這 315 題抓到的歧見，佔這批全部 774 題歧見的比例。",
+    x: 990,
+    y: 220,
+    w: 200,
+    h: 120,
+  },
+  {
+    id: "review",
+    kind: "store",
+    type: "終點",
+    title: "人工複核佇列",
+    sub: ["兩條路匯合"],
+    desc: "直接送的 1,588 題，加上模型挑出的 315 題，一起進人工複核。",
+    x: 1250,
+    y: 115,
+    w: 174,
+    h: 120,
   },
 ];
 
-export default function ReviewRoutingFlow() {
-  const [step, setStep] = useState(STEPS.length - 1);
-  const on = (key: string) => STEPS[step].lit.includes(key);
-  const dim = (key: string) => (on(key) ? 1 : 0.22);
+const EDGES: DEdge[] = [
+  { from: "in", to: "gate", pts: [[256, 175], [320, 175]], full: "每題先看前兩人是否一致" },
+  {
+    from: "gate",
+    to: "no",
+    pts: [[540, 160], [580, 160], [580, 70], [620, 70]],
+    label: "否・33.5%",
+    at: [572, 110, "end"],
+    tone: "gold",
+    full: "不一致：必然有歧見，直接送",
+  },
+  {
+    from: "gate",
+    to: "model",
+    pts: [[540, 190], [580, 190], [580, 280], [620, 280]],
+    label: "是・66.5%",
+    at: [572, 250, "end"],
+    full: "一致：交給模型排序",
+  },
+  { from: "model", to: "topk", pts: [[920, 280], [990, 280]], label: "排序", at: [955, 268, "middle"], full: "依機率由高到低排序" },
+  { from: "topk", to: "review", pts: [[1190, 280], [1220, 280], [1220, 200], [1250, 200]], full: "前 315 題送複核" },
+  { from: "no", to: "review", pts: [[920, 70], [1220, 70], [1220, 150], [1250, 150]], tone: "gold", full: "1,588 題直接送複核" },
+];
 
+export default function ReviewRoutingFlow({ panel = true }: { panel?: boolean }) {
   return (
-    <div className="not-prose mx-auto max-w-2xl space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {STEPS.map((item, index) => (
-          <button
-            key={item.title}
-            type="button"
-            onClick={() => setStep(index)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-              index === step
-                ? "bg-[#1b4f9c] text-white"
-                : "bg-[#eef1f6] text-[#4f5b6e] hover:bg-[#e1e6ee]"
-            }`}
-          >
-            {index + 1}
-          </button>
-        ))}
-        <span className="self-center text-sm font-semibold text-[#262e3d]">{STEPS[step].title}</span>
-      </div>
-
-      <svg viewBox="0 0 540 330" width="100%" role="img" aria-label="複核分流流程圖">
-        <defs>
-          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-            <path d="M0 0 L6 3 L0 6 z" fill={GREY} />
-          </marker>
-        </defs>
-
-        <g opacity={dim("in")}>
-          <rect x="190" y="8" width="160" height="38" rx="8" fill={NAVY_SOFT} />
-          <text x="270" y="27" textAnchor="middle" fontSize="13" fontWeight="600" fill={INK}>
-            標註陸續進來
-          </text>
-          <text x="270" y="41" textAnchor="middle" fontSize="11.5" fill={MUTED}>
-            4,741 題
-          </text>
-          <path d="M270 46 L270 70" stroke={GREY} strokeWidth="1.5" markerEnd="url(#flowArrow)" />
-        </g>
-
-        <g opacity={dim("gate")}>
-          <path d="M270 72 L368 112 L270 152 L172 112 Z" fill="#ffffff" stroke={NAVY} strokeWidth="2" />
-          <text x="270" y="108" textAnchor="middle" fontSize="12.5" fontWeight="600" fill={NAVY}>
-            前兩人
-          </text>
-          <text x="270" y="124" textAnchor="middle" fontSize="12.5" fontWeight="600" fill={NAVY}>
-            意見一致？
-          </text>
-        </g>
-
-        <g opacity={dim("no")}>
-          <path d="M172 112 L92 112 L92 186" stroke={GREY} strokeWidth="1.5" fill="none" markerEnd="url(#flowArrow)" />
-          <text x="130" y="105" textAnchor="middle" fontSize="12" fontWeight="600" fill={GOLD}>
-            否
-          </text>
-          <text x="130" y="131" textAnchor="middle" fontSize="11.5" fill={MUTED}>
-            1,588（33.5%）
-          </text>
-          <rect x="16" y="188" width="152" height="46" rx="8" fill={GOLD_SOFT} stroke={GOLD} strokeWidth="1.5" />
-          <text x="92" y="208" textAnchor="middle" fontSize="12.5" fontWeight="600" fill={INK}>
-            直接送複核
-          </text>
-          <text x="92" y="224" textAnchor="middle" fontSize="11.5" fill={MUTED}>
-            不需要模型
-          </text>
-        </g>
-
-        <g opacity={dim("yes")}>
-          <path d="M368 112 L448 112 L448 186" stroke={GREY} strokeWidth="1.5" fill="none" markerEnd="url(#flowArrow)" />
-          <text x="410" y="105" textAnchor="middle" fontSize="12" fontWeight="600" fill={NAVY}>
-            是
-          </text>
-          <text x="410" y="131" textAnchor="middle" fontSize="11.5" fill={MUTED}>
-            3,153（66.5%）
-          </text>
-        </g>
-
-        <g opacity={dim("model")}>
-          <rect x="372" y="188" width="152" height="46" rx="8" fill={NAVY} />
-          <text x="448" y="208" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#ffffff">
-            模型排序
-          </text>
-          <text x="448" y="224" textAnchor="middle" fontSize="11.5" fill={NAVY_SOFT}>
-            其中 24.7% 有分歧
-          </text>
-          <path d="M448 234 L448 262" stroke={GREY} strokeWidth="1.5" markerEnd="url(#flowArrow)" />
-        </g>
-
-        <g opacity={dim("topk")}>
-          <rect x="372" y="264" width="152" height="44" rx="8" fill="#ffffff" stroke={NAVY} strokeWidth="1.5" />
-          <text x="448" y="283" textAnchor="middle" fontSize="12.5" fontWeight="600" fill={NAVY}>
-            取前 10%
-          </text>
-          <text x="448" y="299" textAnchor="middle" fontSize="11.5" fill={MUTED}>
-            315 題
-          </text>
-        </g>
-
-        <g opacity={dim("review")}>
-          <path d="M92 234 L92 286 L364 286" stroke={GREY} strokeWidth="1.5" fill="none" />
-          <path d="M372 286 L364 286" stroke={GREY} strokeWidth="1.5" />
-          <rect x="176" y="266" width="140" height="40" rx="8" fill={GREY_SOFT} />
-          <text x="246" y="291" textAnchor="middle" fontSize="12.5" fontWeight="600" fill={INK}>
-            人工複核佇列
-          </text>
-        </g>
-      </svg>
-
-      <p className="rounded-lg bg-[#f6f8fb] px-4 py-3 text-sm leading-relaxed text-[#3a4456]">
-        {STEPS[step].note}
-      </p>
-    </div>
+    <NodeDiagram
+      nodes={NODES}
+      edges={EDGES}
+      height={350}
+      panel={panel}
+      label="複核分流：測試集 4,741 題先看前兩人是否一致。不一致的 1,588 題（33.5%）必然有歧見，不需要模型、直接送複核；一致的 3,153 題（66.5%）其中 24.7% 有歧見，交給模型排序、取前 10% 共 315 題。兩條路匯入人工複核佇列。"
+    />
   );
 }

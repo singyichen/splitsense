@@ -13,6 +13,7 @@ import { Chart, Kpi } from "@/components/deck/blocks";
 import { Lock } from "lucide-react";
 import { C as DC } from "@notes/components/lib/node-diagram";
 import ExperimentArchitecture from "@notes/components/experiment-architecture";
+import ReviewRoutingFlow from "@notes/components/review-routing-flow";
 
 // ── 嵌入筆記元件：量自然尺寸後等比縮放到可用區（可放大，上限 maxScale）──────
 // 筆記元件是為 ~700px 版心設計的；投影片 1600×900 下原尺寸太小，FitToArea 只縮不放。
@@ -1097,32 +1098,15 @@ function CurvesPage({ area }: CustomSlideProps) {
   );
 }
 
-// 指標＋評估範圍（原 16、17）：用第 1 組隨機的實際測試集講 R@10%。
+// 指標＋評估範圍（原 16、17）：上方嵌 @ai-visualize 元件 review-routing-flow（橫向分流圖），下方用第 1 組隨機的實際數字講 R@10%。
 // 3,153 題、盛行率 24.55% → 774 題有爭議；K＝315，上限 315／774＝40.7%。
-function MetricScopePage({ area }: CustomSlideProps) {
-  const box = (bg: string, fg: string) => ({ background: bg, color: fg, borderRadius: 12, padding: "16px 22px", display: "flex", flexDirection: "column" as const, gap: 4 });
-  const arrow = <div style={{ fontSize: 36, color: DC.navy, fontWeight: 700, alignSelf: "center" }}>→</div>;
+function MetricScopePage({ dark, live, area }: CustomSlideProps) {
+  const diagH = 330;
   return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "flex", gap: 18, alignItems: "stretch" }}>
-        <div style={{ ...box(DC.sunken, DC.ink), flex: 1 }}>
-          <span style={{ fontSize: 20, color: DC.muted }}>測試集</span>
-          <span style={{ fontSize: 36, fontWeight: 700 }}>4,741 題</span>
-          <span style={{ fontSize: 19, color: DC.muted }}>前兩人已不同的 1,588 題直接送，不用模型</span>
-        </div>
-        {arrow}
-        <div style={{ ...box(DC.navy, DC.white), flex: 1 }}>
-          <span style={{ fontSize: 20, opacity: 0.85 }}>前兩人一致（難題）</span>
-          <span style={{ fontSize: 36, fontWeight: 700 }}>3,153 題</span>
-          <span style={{ fontSize: 19, opacity: 0.85 }}>其中 774 題（約 1／4）其實有爭議</span>
-        </div>
-        {arrow}
-        <div style={{ ...box(DC.goldSoft, DC.ink), flex: 1, border: `2px solid ${DC.gold}` }}>
-          <span style={{ fontSize: 20, color: DC.goldInk }}>模型排名前 10%</span>
-          <span style={{ fontSize: 36, fontWeight: 700, color: DC.goldInk }}>315 題</span>
-          <span style={{ fontSize: 19, color: DC.muted }}>人力只看這些</span>
-        </div>
-      </div>
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
+      <Fit w={area.w} h={diagH} live={live} dark={dark} label="review-routing-flow" base={1440} maxScale={1.2}>
+        <ReviewRoutingFlow panel={false} />
+      </Fit>
       <div style={{ border: `1px solid ${DC.border}`, borderRadius: 12, padding: "20px 28px", display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>抓到率 R@10%</div>
         <div style={{ fontSize: 30, color: DC.ink }}>
