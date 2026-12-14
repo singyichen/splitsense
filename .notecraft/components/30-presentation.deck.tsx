@@ -360,7 +360,7 @@ const METHOD_ROWS: MethodRow[] = [
   { n: "2", name: "查表", text: "前兩人同意哪個標籤（都說中立：43.8% 會翻盤）", clf: "—", train: "不用", base: true },
   { n: "3", name: "字詞統計＋邏輯迴歸", text: "TF-IDF：出現哪些字", clf: "邏輯迴歸", train: "要" },
   { n: "4", name: "字詞統計＋梯度提升樹", text: "TF-IDF", clf: "梯度提升樹", train: "要", changed: "clf", tag: "換分類器" },
-  { n: "5", name: "語意向量＋邏輯迴歸", text: "BGE-M3：整句的意思", clf: "邏輯迴歸", train: "要", changed: "text", tag: "換看文字的方式" },
+  { n: "5", name: "BGE-M3＋邏輯迴歸", text: "BGE-M3（語意向量）：整句的意思", clf: "邏輯迴歸", train: "要", changed: "text", tag: "換看文字的方式" },
 ];
 
 function MethodPage({ area }: CustomSlideProps) {
@@ -428,7 +428,7 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
       <>
         字詞統計 TF-IDF：<b>31,451</b> 個數字（每個字或兩字詞一欄）
         <br />
-        或 語意向量 BGE-M3：<b>1,024</b> 個 → PCA 壓成 <b>64</b> 個
+        或 BGE-M3：<b>1,024</b> 個 → PCA 壓成 <b>64</b> 個
       </>
     ),
   },
@@ -502,7 +502,7 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     test: "19.4",
   },
   {
-    name: "語意向量＋邏輯迴歸",
+    name: "BGE-M3＋邏輯迴歸",
     grid: (
       <>
         PCA 維度（3）× 標準化（2）
@@ -662,7 +662,7 @@ const RESULTS = [
   { m: "查表", r: 18.5 },
   { m: "字詞統計", r: 19.3 },
   { m: "更複雜的模型", r: 19.4 },
-  { m: "語意向量", r: 21.8 },
+  { m: "BGE-M3", r: 21.8 },
 ];
 
 // 比照作業 6 的長條圖：標題註明測試集，數值標在長條上方。
@@ -718,7 +718,7 @@ function PairedPage({ dark, live, area }: CustomSlideProps) {
         categoryKey="run"
         series={[
           { key: "gb", label: "換更複雜的模型", tone: "muted" },
-          { key: "bge", label: "換成語意向量", tone: "blue" },
+          { key: "bge", label: "換成 BGE-M3", tone: "blue" },
         ]}
         width={area.w}
         height={area.h - KPI_H - DGAP.md}
@@ -727,7 +727,7 @@ function PairedPage({ dark, live, area }: CustomSlideProps) {
       <Kpi
         dark={dark}
         items={[
-          { label: "換成語意向量", value: "5／5", sub: "次都贏，平均多 2.45 個百分點", tone: "blue", emphasis: true },
+          { label: "換成 BGE-M3", value: "5／5", sub: "次都贏，平均多 2.45 個百分點", tone: "blue", emphasis: true },
           { label: "換更複雜的模型", value: "2／5", sub: "次贏，平均只多 0.05，跟沒換一樣" },
         ]}
         style={{ flex: "none", height: KPI_H }}
@@ -798,7 +798,7 @@ function ConfusionPage({ area }: CustomSlideProps) {
     <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: FONT_TC, color: DC.body }}>
       <div style={{ display: "flex", justifyContent: "space-around" }}>
         <CmFigure title="字詞統計 ＋ 邏輯迴歸" m={[[11050, 845], [3110, 786]]} sub={CM_SUB} />
-        <CmFigure title="語意向量 ＋ 邏輯迴歸" m={[[11185, 710], [3105, 791]]} sub={CM_SUB} />
+        <CmFigure title="BGE-M3 ＋ 邏輯迴歸" m={[[11185, 710], [3105, 791]]} sub={CM_SUB} />
       </div>
       <div style={{ display: "flex", gap: 24 }}>
         {[
@@ -851,7 +851,7 @@ function ErrorPage({ area }: CustomSlideProps) {
   const bars = [
     { k: "隨便挑", v: 46.5, c: DC.line },
     { k: "字詞統計", v: 48.2, c: DC.navy },
-    { k: "語意向量", v: 52.7, c: DC.gold },
+    { k: "BGE-M3", v: 52.7, c: DC.gold },
   ];
   const ex = [
     { tag: "誤報", tone: DC.red, ...MISS_FP[0] },
@@ -912,7 +912,7 @@ const FINAL_ROWS: { k: string; v: ReactNode; gold?: boolean }[] = [
     k: "建議",
     v: (
       <>
-        先用查表；要上模型就<b style={{ color: DC.goldInk }}>換語意向量（+2.45，5／5）</b>；把邏輯迴歸換成梯度提升樹，平均只提升 0.05 個百分點（2／5）
+        先用查表；要上模型就<b style={{ color: DC.goldInk }}>換成 BGE-M3（+2.45，5／5）</b>；把邏輯迴歸換成梯度提升樹，平均只提升 0.05 個百分點（2／5）
       </>
     ),
     gold: true,
@@ -1091,7 +1091,7 @@ function CurvesPage({ area }: CustomSlideProps) {
         yFmt={pct}
         series={[
           { label: "字詞統計", color: DC.line, dots: true, pts: LEARN.map((r) => [r.f, r.tfidf]) },
-          { label: "語意向量", color: DC.navy, dots: true, pts: LEARN.map((r) => [r.f, r.bge]) },
+          { label: "BGE-M3", color: DC.navy, dots: true, pts: LEARN.map((r) => [r.f, r.bge]) },
         ]}
       />
     </div>
@@ -1233,11 +1233,11 @@ const deck: Deck = {
       nav: "結果",
       num: "05",
       eyebrow: "模型評估",
-      title: "語意向量最好，但查表已經拿到大部分",
+      title: "BGE-M3 最好，但查表已經拿到大部分",
       titleNote: "各次取前兩人一致題目的前 10%，結果取五次平均",
       callout: {
         icon: "lightbulb",
-        text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。字詞統計只多 0.8，語意向量多 3.2。",
+        text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。字詞統計只多 0.8，BGE-M3 多 3.2。",
       },
       render: ResultsPage,
     },
@@ -1246,7 +1246,7 @@ const deck: Deck = {
       nav: "重做 5 次",
       num: "05",
       eyebrow: "模型評估",
-      title: "重做 5 次：語意向量每次都贏，複雜模型時好時壞",
+      title: "重做 5 次：BGE-M3 每次都贏，複雜模型時好時壞",
       titleNote: "每次隨機換一組「前兩人」",
       render: PairedPage,
     },
@@ -1255,7 +1255,7 @@ const deck: Deck = {
       nav: "混淆矩陣",
       num: "05",
       eyebrow: "模型評估",
-      title: "混淆矩陣：抓到的一樣多，語意向量誤報較少",
+      title: "混淆矩陣：抓到的一樣多，BGE-M3 誤報較少",
       titleNote: "套用驗證集決定的門檻（不是固定前 10%），5 次相加",
       render: ConfusionPage,
     },
@@ -1264,7 +1264,7 @@ const deck: Deck = {
       nav: "錯誤分析",
       num: "05",
       eyebrow: "模型評估",
-      title: "錯誤分析：語意向量在同一群裡挑得比較準",
+      title: "錯誤分析：BGE-M3 在同一群裡挑得比較準",
       render: ErrorPage,
     },
     {
