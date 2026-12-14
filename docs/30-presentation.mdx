@@ -15,7 +15,7 @@ updatedAt: "2026-12-14"
 | 題目 | 部分標註下的標註分歧預測與複核排序 |
 | 機器學習任務 | **分類** |
 | 資料集來源 | GoEmotions（Google Research，Apache-2.0） |
-| 時間 | 10 分鐘（2026-12-14 更正，原記為 12 分鐘）；投影片 14 頁，講稿約 8 分 15 秒 |
+| 時間 | 10 分鐘（2026-12-14 更正，原記為 12 分鐘）；投影片 15 頁，講稿約 8 分 40 秒 |
 | 發表日期 | 2026-12-14 或 2026-12-21，依學號排定（Q8 未公布，按最壞情況準備） |
 
 **本文件是衍生品。** 所有數字來自 [研究規格](./00-research-spec.mdx) 第 8 章與 [Dataset Card](./10-dataset-card-goemotions.mdx)；那邊改了，這邊要跟著改。不要在這裡訂新的研究決策。
@@ -277,6 +277,25 @@ import AnnotationCountLeakage from '@notes/components/annotation-count-leakage'
 | 可見標註 | 前兩人是否一致、可見標籤的 entropy、票數差距、各標籤的票數 |
 
 > TF-IDF **刻意沒有移除 stopwords**。文字中位數只有 60 個字元，而 not、maybe、but 這些詞本身就是「這句話有歧義」的訊號——移掉等於把要預測的東西丟掉。
+
+### 整體架構：從兩份標註到複核排序
+
+老師最可能追問「訓練時怎麼知道哪些題有歧見」。答案是：藏起來的第三份同時是訓練的學習目標與評估的標準答案，只是永遠不進特徵。
+
+{/* @ai-visualize
+id: experiment-architecture
+type: diagram
+prompt: |
+  互動容器圖「整體架構：從兩份標註到複核排序」，與 pipeline-container-view、scoring-flow-view 同一套視覺語言（lib/node-diagram）。上排由左到右：31,603 題（虛線外部框）→ 步驟 1 按題目切分 → 步驟 2 露 2 藏 1 → 特徵「留言＋2 份」→ 步驟 3 五種方法排序；右側往下：步驟 4 取前 10%（前兩人一致的 3,153 題 → 315 題）→ 步驟 5 Recall@10%。金色鎖頭框「答案（第 3 份算出）」：金線分別接到五種方法（訓練的學習目標）與 Recall@10%（評估的標準答案），紅色虛線打叉接特徵「不能當特徵」。左下空白放兩行重點與開場例子（positive、positive、neutral → 有歧見）。點方框：相關箭頭亮起，右側面板顯示說明並帶著開場那則留言（機率 0.146、第 1,824 名）走到那一步。禁用 emoji。
+caption: 資料從左到右走一遍；第三份標註是答案，訓練與評估都用，但不能當特徵
+status: generated
+*/}
+
+import ExperimentArchitecture from '@notes/components/experiment-architecture'
+
+<GeneratedFrame id="experiment-architecture" type="diagram" prompt={"互動容器圖「整體架構：從兩份標註到複核排序」，與 pipeline-container-view、scoring-flow-view 同一套視覺語言（lib/node-diagram）。上排由左到右：31,603 題（虛線外部框）→ 步驟 1 按題目切分 → 步驟 2 露 2 藏 1 → 特徵「留言＋2 份」→ 步驟 3 五種方法排序；右側往下：步驟 4 取前 10%（前兩人一致的 3,153 題 → 315 題）→ 步驟 5 Recall@10%。金色鎖頭框「答案（第 3 份算出）」：金線分別接到五種方法（訓練的學習目標）與 Recall@10%（評估的標準答案），紅色虛線打叉接特徵「不能當特徵」。左下空白放兩行重點與開場例子（positive、positive、neutral → 有歧見）。點方框：相關箭頭亮起，右側面板顯示說明並帶著開場那則留言（機率 0.146、第 1,824 名）走到那一步。禁用 emoji。"} caption="資料從左到右走一遍；第三份標註是答案，訓練與評估都用，但不能當特徵">
+  <ExperimentArchitecture client:idle />
+</GeneratedFrame>
 
 ## 4. 模型訓練（2.5 分鐘）
 

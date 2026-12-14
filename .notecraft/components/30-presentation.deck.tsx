@@ -4,13 +4,91 @@
 // 講稿在 slides/30-presentation.講稿.md，匯出時會寫進 PPTX 的備忘稿。
 // 匯出 PDF／PPTX：uv run --no-project --with playwright --with python-pptx python scripts/export_deck.py
 
-import { Fragment } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { CustomSlideProps, Deck } from "@/lib/decks";
-import { DGAP } from "@/components/deck/scale";
+import { DGAP, DS } from "@/components/deck/scale";
+import { dkt } from "@/components/deck/theme";
 import { Chart, Kpi } from "@/components/deck/blocks";
 import { Lock } from "lucide-react";
 import { C as DC } from "@notes/components/lib/node-diagram";
+import ExperimentArchitecture from "@notes/components/experiment-architecture";
+
+// ── 嵌入筆記元件：量自然尺寸後等比縮放到可用區（可放大，上限 maxScale）──────
+// 筆記元件是為 ~700px 版心設計的；投影片 1600×900 下原尺寸太小，FitToArea 只縮不放。
+// 比例由量測得出、不寫死；縮覽（live=false）不掛真元件，避免 button 嵌 button 與效能問題。
+function Fit({
+  w,
+  h,
+  base = 720,
+  maxScale = 1.7,
+  live,
+  dark,
+  label,
+  children,
+}: {
+  w: number;
+  h: number;
+  base?: number;
+  maxScale?: number;
+  live: boolean;
+  dark: boolean;
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [nat, setNat] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setNat((p) => (Math.abs(p - el.scrollHeight) > 1 ? el.scrollHeight : p));
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [live]);
+  const c = dkt(dark);
+  if (!live) {
+    return (
+      <div
+        style={{
+          width: w,
+          height: h,
+          borderRadius: 12,
+          background: c.sunken,
+          border: `1px dashed ${c.border}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: c.muted,
+          fontSize: DS.small,
+          flex: "none",
+        }}
+      >
+        {label}
+      </div>
+    );
+  }
+  const s = nat > 0 ? Math.min(w / base, h / nat, maxScale) : 1;
+  return (
+    <div style={{ width: w, height: h, position: "relative", flex: "none", overflow: "hidden" }}>
+      <div
+        ref={ref}
+        style={{
+          position: "absolute",
+          width: base,
+          left: (w - base * s) / 2,
+          top: nat > 0 ? Math.max(0, (h - nat * s) / 2) : 0,
+          transform: `scale(${s})`,
+          transformOrigin: "top left",
+          visibility: nat > 0 ? "visible" : "hidden",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const KPI_H = 150;
 
@@ -911,7 +989,7 @@ function DataPrepPage({ area }: CustomSlideProps) {
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 22, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "16px 28px", fontSize: 24, color: DC.ink }}>
-        <span>以<b>題目</b>為單位切成 <b>70／15／15</b>（同一題不跨兩邊）</span>
+        <span>以<b>題目</b>為單位切 <b>70／15／15</b></span>
         <span style={{ color: DC.navy, fontWeight: 700 }}>→</span>
         <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <span style={{ width: 34, height: 22, background: DC.navy, borderRadius: 4 }} />
@@ -921,7 +999,7 @@ function DataPrepPage({ area }: CustomSlideProps) {
           </span>
         </span>
         <span>
-          <b style={{ color: DC.goldInk }}>露 2 藏 1</b>：第 3 份只在評分時用，不能當特徵
+          <b style={{ color: DC.goldInk }}>露 2 藏 1</b>：第 3 份只用來算答案，不進特徵
         </span>
       </div>
     </div>
@@ -1061,6 +1139,15 @@ function MetricScopePage({ area }: CustomSlideProps) {
   );
 }
 
+// 整體架構（@ai-visualize 元件 experiment-architecture，文件在 docs/30-presentation.mdx 第 3 段末）
+function ArchPage({ dark, live, area }: CustomSlideProps) {
+  return (
+    <Fit w={area.w} h={area.h} live={live} dark={dark} label="experiment-architecture" base={1440} maxScale={1.2}>
+      <ExperimentArchitecture panel={false} />
+    </Fit>
+  );
+}
+
 const deck: Deck = {
   slug: "30-presentation",
   title: "部分標註下的標註分歧預測與複核排序",
@@ -1108,6 +1195,15 @@ const deck: Deck = {
       title: "資料長這樣：前處理前後各看幾筆",
       titleNote: "露出哪兩份以第 1 組隨機為例",
       render: DataPage,
+    },
+    {
+      layout: "custom",
+      nav: "整體架構",
+      num: "03",
+      eyebrow: "資料分析與前處理",
+      title: "整體架構：從兩份標註到複核排序",
+      titleNote: "點方框，相關的線會亮起來",
+      render: ArchPage,
     },
     {
       layout: "custom",
