@@ -4,7 +4,7 @@
 // 講稿在 slides/30-presentation.講稿.md，匯出時會寫進 PPTX 的備忘稿。
 // 匯出 PDF／PPTX：uv run --no-project --with playwright --with python-pptx python scripts/export_deck.py
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { CustomSlideProps, Deck } from "@/lib/decks";
 import { DGAP, DS } from "@/components/deck/scale";
@@ -370,6 +370,132 @@ function PrepPage({ dark, live, area }: CustomSlideProps) {
       edges={PREP_EDGES}
       label="前處理：57,703 題依標註人數分。1 到 2 人的湊不出第三人，排除；4 到 5 人的人數會洩漏答案，85% 以上有爭議，排除；只留恰好 3 人標的 31,766 題，去掉 163 筆重複文字剩 31,603 題，以題目為單位切成 70／15／15，再隨機露出 2 份、藏起 1 份，換 5 組重做。"
     />
+  );
+}
+
+// ── 03 資料長相：前處理前後 ─────────────────────────────────
+// 取自 data/raw/goemotions-atr-*.parquet 與 artifacts/manifests/（reveal_seed0、split）。
+// 挑短、無冒犯字眼的留言；annotator_id 只是上游的流水號，不是身分。
+
+type RawRow = { id: string; text?: string; who: string; ans: string; out?: boolean };
+
+const RAW_ROWS: RawRow[] = [
+  { id: "ed9hgw0", text: "I think I should try this. Thanks, OP.", who: "16", ans: "positive" },
+  { id: "ed9hgw0", who: "2", ans: "positive" },
+  { id: "ed9hgw0", who: "52", ans: "positive" },
+  { id: "ed8cext", text: "I instinctively thought that meant “That's gotta hurt”", who: "37", ans: "positive" },
+  { id: "ed8cext", who: "60", ans: "neutral" },
+  { id: "ed8cext", who: "61", ans: "positive" },
+  { id: "ed9zkng", text: "The Rockets, too. This month will be a horror show.", who: "39", ans: "neutral" },
+  { id: "ed9zkng", who: "40", ans: "neutral" },
+  { id: "ed9zkng", who: "51", ans: "negative" },
+  { id: "eesvtkt", text: "Looks like pretty much any Donkeys fan.", who: "共 5 人", ans: "（5 列）", out: true },
+];
+
+type ItemRow = { id: string; text: string; shown: [string, string]; hidden: string; z: 0 | 1; split: string; note: string; tone: "plain" | "gold" | "muted" };
+
+const ITEM_ROWS: ItemRow[] = [
+  { id: "ed9hgw0", text: "I think I should try this. Thanks, OP.", shown: ["positive", "positive"], hidden: "positive", z: 0, split: "train", note: "三人一致", tone: "plain" },
+  { id: "ed8cext", text: "I instinctively thought that meant “That's gotta hurt”", shown: ["positive", "positive"], hidden: "neutral", z: 1, split: "test", note: "看似一致，其實有爭議：要猜的就是這種", tone: "gold" },
+  { id: "ed9zkng", text: "The Rockets, too. This month will be a horror show.", shown: ["neutral", "negative"], hidden: "neutral", z: 1, split: "train", note: "前兩人已不同，直接送檢查", tone: "muted" },
+];
+
+function DataTable({ head, widths, children, title, sub }: { head: string[]; widths: string[]; children: ReactNode; title: string; sub: string }) {
+  const font = "'Noto Sans TC', 'PingFang TC', 'Inter', sans-serif";
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0, fontFamily: font }}>
+      <div style={{ fontSize: 26, fontWeight: 700, color: DC.ink }}>{title}</div>
+      <div style={{ fontSize: 18, color: DC.muted }}>{sub}</div>
+      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", background: DC.white, border: `1px solid ${DC.border}`, fontSize: 18, color: DC.body }}>
+        <colgroup>
+          {widths.map((w, i) => (
+            <col key={i} style={{ width: w }} />
+          ))}
+        </colgroup>
+        <thead>
+          <tr style={{ background: DC.navySoft, color: DC.navy }}>
+            {head.map((h) => (
+              <th key={h} style={{ textAlign: "left", padding: "8px 10px", fontWeight: 700, borderBottom: `2px solid ${DC.navy}` }}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+const MONO = "'JetBrains Mono', 'SFMono-Regular', Menlo, monospace";
+
+function DataPage({ area }: CustomSlideProps) {
+  const cell = { padding: "5px 10px", borderBottom: `1px solid ${DC.border}`, verticalAlign: "top" as const, lineHeight: 1.35 };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 64px 1.12fr", alignItems: "start", height: area.h, gap: 0 }}>
+      <DataTable
+        title="前處理前：一列 ＝ 一個人的一份標註"
+        sub="193,633 列 × 41 欄（另有 author、subreddit、27 個情緒 0／1 欄…）"
+        head={["uid", "question（留言）", "標註者", "answer"]}
+        widths={["16%", "50%", "14%", "20%"]}
+      >
+        {RAW_ROWS.map((r, i) => {
+          const first = Boolean(r.text);
+          const style = {
+            ...cell,
+            borderTop: first && i > 0 ? `2px solid ${DC.line}` : undefined,
+            color: r.out ? DC.muted : undefined,
+            textDecoration: r.out ? "line-through" : undefined,
+            background: r.out ? DC.redSoft : undefined,
+          };
+          return (
+            <tr key={i}>
+              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{first ? r.id : "〃"}</td>
+              <td style={style}>{r.text ?? "〃"}</td>
+              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.who}</td>
+              <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.ans}</td>
+            </tr>
+          );
+        })}
+      </DataTable>
+      <div style={{ alignSelf: "center", textAlign: "center", color: DC.navy, fontSize: 44, fontWeight: 700 }}>→</div>
+      <DataTable
+        title="前處理後：一列 ＝ 一題"
+        sub="31,603 列；模型只看「留言 ＋ 露出的 2 份」，第 3 份只用來算答案"
+        head={["留言", "露出 2 份", "藏起", "有爭議", "切分"]}
+        widths={["37%", "20%", "19%", "11%", "13%"]}
+      >
+        {ITEM_ROWS.map((r) => {
+          const bg = r.tone === "gold" ? DC.goldSoft : undefined;
+          const style = { ...cell, background: bg, borderTop: `2px solid ${DC.line}` };
+          return (
+            <Fragment key={r.id}>
+              <tr>
+                <td style={style}>{r.text}</td>
+                <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>
+                  {r.shown[0]}
+                  <br />
+                  {r.shown[1]}
+                </td>
+                <td style={{ ...style, fontFamily: MONO, fontSize: 16, color: DC.goldInk, whiteSpace: "nowrap" }}><Lock size={14} style={{ marginRight: 4, verticalAlign: -1 }} />{r.hidden}</td>
+                <td style={{ ...style, fontWeight: 700, fontSize: 22, color: r.z ? DC.red : DC.muted }}>{r.z}</td>
+                <td style={{ ...style, fontFamily: MONO, fontSize: 16 }}>{r.split}</td>
+              </tr>
+              <tr>
+                <td colSpan={5} style={{ ...cell, background: bg, paddingTop: 0, fontSize: 16, color: r.tone === "gold" ? DC.goldInk : DC.muted, fontWeight: r.tone === "gold" ? 700 : 400 }}>
+                  ↳ {r.note}
+                </td>
+              </tr>
+            </Fragment>
+          );
+        })}
+        <tr>
+          <td colSpan={5} style={{ ...cell, borderTop: `2px solid ${DC.line}`, background: DC.redSoft, color: DC.muted, fontSize: 16 }}>
+            eesvtkt：5 人標，人數會洩漏答案 → 整題排除，不會出現在這張表
+          </td>
+        </tr>
+      </DataTable>
+    </div>
   );
 }
 
@@ -1022,6 +1148,15 @@ const deck: Deck = {
       eyebrow: "資料分析與前處理",
       title: "前處理：只留 3 人標的題，切分後藏起第三份",
       render: PrepPage,
+    },
+    {
+      layout: "custom",
+      nav: "資料長相",
+      num: "03",
+      eyebrow: "資料分析與前處理",
+      title: "資料長這樣：前處理前後各看幾筆",
+      titleNote: "露出哪兩份以第 1 組隨機為例",
+      render: DataPage,
     },
     {
       layout: "custom",
