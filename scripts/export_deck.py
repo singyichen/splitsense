@@ -104,7 +104,7 @@ def read_notes(path: Path) -> dict[int, str]:
 
 def build_pptx(shots: list[Path], pptx_path: Path, notes: dict[int, str]) -> None:
     from pptx import Presentation
-    from pptx.util import Emu
+    from pptx.util import Emu, Pt
 
     prs = Presentation()
     prs.slide_width = Emu(12192000)  # 13.333 in，16:9
@@ -114,7 +114,16 @@ def build_pptx(shots: list[Path], pptx_path: Path, notes: dict[int, str]) -> Non
         slide = prs.slides.add_slide(blank)
         slide.shapes.add_picture(str(s), 0, 0, width=prs.slide_width, height=prs.slide_height)
         if i in notes:
-            slide.notes_slide.notes_text_frame.text = notes[i]
+            # 講稿以空行分段；每段寫成備忘稿的一個段落，段後留白，報告者模式比較好讀
+            paras = [" ".join(p.split("\n")).strip() for p in re.split(r"\n\s*\n", notes[i])]
+            paras = [p for p in paras if p]
+            tf = slide.notes_slide.notes_text_frame
+            tf.text = paras[0] if paras else ""
+            tf.paragraphs[0].space_after = Pt(10)
+            for p in paras[1:]:
+                para = tf.add_paragraph()
+                para.text = p
+                para.space_after = Pt(10)
     prs.save(str(pptx_path))
 
 
