@@ -409,12 +409,13 @@ const TFIDF_EX: [string, number][] = [
   ["that", 0.241],
 ];
 
-const FEAT_DEF: { k: string; how: string; v: string }[] = [
-  { k: "4 個標籤的票數", how: "前兩人各選了幾次 positive／negative／ambiguous／neutral", v: "2／0／0／0" },
-  { k: "兩人不同", how: "兩個答案不一樣記 1", v: "0" },
-  { k: "entropy", how: "答案有多分散，0＝完全一致", v: "0" },
-  { k: "標籤種類數", how: "出現幾種不同標籤", v: "1" },
-  { k: "票差", how: "（最多票 − 次多票）÷ 2", v: "1" },
+// 特徵欄直接寫意思；note 補充標籤名稱或算法。
+const FEAT_DEF: { k: string; note: string; v: string }[] = [
+  { k: "4 個標籤各被前兩人選了幾次", note: "positive／negative／ambiguous／neutral", v: "2／0／0／0" },
+  { k: "前兩人是否不同（0／1）", note: "", v: "0" },
+  { k: "兩個答案的分散程度", note: "entropy，0＝完全一致", v: "0" },
+  { k: "出現幾種不同標籤", note: "", v: "1" },
+  { k: "最多票和第二多票的差距", note: "（最多票 − 次多票）÷ 2", v: "1" },
 ];
 
 function FeaturePage({ area }: CustomSlideProps) {
@@ -446,18 +447,20 @@ function FeaturePage({ area }: CustomSlideProps) {
       </div>
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ fontSize: 22, fontWeight: 700, color: DC.ink }}>② 前兩人答案的 8 個特徵（三個模型都用）</div>
-        <div style={{ display: "grid", gridTemplateColumns: "190px 1fr 120px", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-          {["特徵", "怎麼算", "這則"].map((t, i) => (
-            <div key={t} style={{ fontSize: 19, fontWeight: 700, color: DC.navy, padding: "9px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}`, textAlign: i === 2 ? "right" : "left" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
+          {["特徵", "這則"].map((t, i) => (
+            <div key={t} style={{ fontSize: 19, fontWeight: 700, color: DC.navy, padding: "9px 16px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}`, textAlign: i === 1 ? "right" : "left" }}>
               {t}
             </div>
           ))}
           {FEAT_DEF.map((r, i) => {
-            const c = { padding: "11px 14px", borderTop: i ? `1px solid ${DC.border}` : undefined, display: "flex", alignItems: "center" };
+            const c = { padding: "11px 16px", borderTop: i ? `1px solid ${DC.border}` : undefined, display: "flex", alignItems: "center" };
             return (
               <Fragment key={r.k}>
-                <div style={{ ...c, fontSize: 20, fontWeight: 700, color: DC.ink }}>{r.k}</div>
-                <div style={{ ...c, fontSize: 18, lineHeight: 1.4 }}>{r.how}</div>
+                <div style={{ ...c, flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                  <span style={{ fontSize: 22, fontWeight: 700, color: DC.ink }}>{r.k}</span>
+                  {r.note && <span style={{ fontSize: 17, color: DC.muted }}>{r.note}</span>}
+                </div>
                 <div style={{ ...c, justifyContent: "flex-end", fontSize: 22, fontWeight: 700, color: DC.navy, whiteSpace: "nowrap" }}>{r.v}</div>
               </Fragment>
             );
