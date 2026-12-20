@@ -1076,7 +1076,7 @@ function MetricScopePage({ dark, live, area }: CustomSlideProps) {
         <ReviewRoutingFlow panel={false} />
       </Fit>
       <div style={{ border: `1px solid ${DC.border}`, borderRadius: 12, padding: "20px 28px", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>抓到率 R@10%</div>
+        <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>抓到率（Recall）R@10%</div>
         <div style={{ fontSize: 30, color: DC.ink }}>
           ＝ 前 315 題抓到的爭議題 ÷ 這 3,153 題裡的全部爭議題（774）
         </div>
