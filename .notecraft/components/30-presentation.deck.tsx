@@ -713,7 +713,7 @@ function PairedPage({ dark, live, area }: CustomSlideProps) {
         data={PAIRED_DIFF}
         categoryKey="run"
         series={[
-          { key: "gb", label: "換更複雜的模型", tone: "muted" },
+          { key: "gb", label: "換成梯度提升樹", tone: "muted" },
           { key: "bge", label: "換成 BGE-M3", tone: "blue" },
         ]}
         width={area.w}
@@ -724,7 +724,7 @@ function PairedPage({ dark, live, area }: CustomSlideProps) {
         dark={dark}
         items={[
           { label: "換成 BGE-M3", value: "5／5", sub: "次都贏，平均多 2.45 個百分點", tone: "blue", emphasis: true },
-          { label: "換更複雜的模型", value: "2／5", sub: "次贏，平均只多 0.05，跟沒換一樣" },
+          { label: "換成梯度提升樹", value: "2／5", sub: "次贏，平均只多 0.05，跟沒換一樣" },
         ]}
         style={{ flex: "none", height: KPI_H }}
       />
@@ -1383,7 +1383,7 @@ const COURSE_ROWS: [string, string, string][] = [
   ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
   ["class_weight='balanced'", "調參格線", "第 7 週"],
   ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
-  ["混淆矩陣、precision／recall", "第 13 頁", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
   ["TF-IDF", "方法 3、4", "第 12 週"],
   ["Gradient Boosting", "方法 4", "第 12 週"],
   ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
@@ -1517,18 +1517,9 @@ const deck: Deck = {
       titleNote: "各次取前兩人一致題目的前 10%，結果取五次平均",
       callout: {
         icon: "lightbulb",
-        text: "隨便排只抓到 9.5%；一張查表就翻倍到 18.5%。TF-IDF 只多 0.8，BGE-M3 多 3.2。",
+        text: "一張查表就從 9.5% 翻倍到 18.5%。重做 5 次：換成 BGE-M3 每次都贏（5／5，平均 +2.45）；換成梯度提升樹只贏 2 次，平均 +0.05，跟沒換一樣。",
       },
       render: ResultsPage,
-    },
-    {
-      layout: "custom",
-      nav: "重做 5 次",
-      num: "05",
-      eyebrow: "模型評估",
-      title: "重做 5 次：BGE-M3 每次都贏，複雜模型時好時壞",
-      titleNote: "每次隨機換一組「前兩人」",
-      render: PairedPage,
     },
     {
       layout: "custom",
@@ -1586,6 +1577,15 @@ const deck: Deck = {
       eyebrow: "附錄・Q&A 備用",
       title: "用到哪些課堂技術",
       render: ApxCoursePage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：重做 5 次",
+      num: "A5",
+      eyebrow: "附錄・Q&A 備用",
+      title: "差距會不會是運氣？重做 5 次：BGE-M3 每次都贏",
+      titleNote: "每次隨機換一組「前兩人」",
+      render: PairedPage,
     },
   ],
 };
