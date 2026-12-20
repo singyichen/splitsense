@@ -1431,6 +1431,69 @@ function ApxCoursePage({ area }: CustomSlideProps) {
   );
 }
 
+// ── A6 模型真的贏查表嗎（斜線圖）─────────────────────────────
+// 數字正本：artifacts/models/per_seed_r10_hard.csv（逐 seed R@10%）與 paired_hard_vs_agreed_label_prior.csv（配對差）。
+// 查表只有 4 種分數、同分很多，逐 seed 檔是一次同分打散的結果（平均 18.6），主結果 18.5 是多次打散的平均；本頁只講配對差。
+const SLOPE_COLS = ["查表", "TF-IDF＋邏輯迴歸", "BGE-M3＋邏輯迴歸"];
+const SLOPE_RUNS: [number, number, number][] = [
+  [17.83, 18.73, 21.45],
+  [18.96, 19.47, 22.0],
+  [19.41, 20.56, 22.09],
+  [17.79, 18.84, 22.27],
+  [18.88, 19.14, 21.17],
+];
+
+function ApxSlopePage({ area }: CustomSlideProps) {
+  const W = 840;
+  const H = area.h;
+  const padL = 80, padR = 130, padT = 16, padB = 64;
+  const lo = 17, hi = 23;
+  const x = (i: number) => padL + (i * (W - padL - padR)) / 2;
+  const y = (v: number) => padT + ((hi - v) / (hi - lo)) * (H - padT - padB);
+  const card = { borderRadius: 14, padding: "18px 24px", display: "flex", flexDirection: "column" as const, gap: 4 };
+  return (
+    <div style={{ height: area.h, display: "flex", gap: 32, fontFamily: FONT_TC, color: DC.body }}>
+      <svg width={W} height={H} style={{ flex: "none", fontFamily: FONT_TC }}>
+        {[17, 18, 19, 20, 21, 22, 23].map((t) => (
+          <g key={t}>
+            <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke={DC.border} strokeWidth={1} />
+            <text x={padL - 14} y={y(t) + 6} textAnchor="end" fontSize={17} fill={DC.muted}>{t}%</text>
+          </g>
+        ))}
+        {SLOPE_COLS.map((c, i) => (
+          <g key={c}>
+            <line x1={x(i)} x2={x(i)} y1={padT} y2={H - padB} stroke={DC.line} strokeWidth={1.5} />
+            <text x={x(i)} y={H - padB + 36} textAnchor="middle" fontSize={20} fontWeight={700} fill={DC.ink}>{c}</text>
+          </g>
+        ))}
+        {SLOPE_RUNS.map((r, k) => (
+          <g key={k}>
+            <line x1={x(0)} y1={y(r[0])} x2={x(1)} y2={y(r[1])} stroke={DC.navy} strokeOpacity={0.45} strokeWidth={3} />
+            <line x1={x(1)} y1={y(r[1])} x2={x(2)} y2={y(r[2])} stroke={DC.gold} strokeWidth={3} />
+            <circle cx={x(0)} cy={y(r[0])} r={7} fill={DC.muted} />
+            <circle cx={x(1)} cy={y(r[1])} r={7} fill={DC.navy} />
+            <circle cx={x(2)} cy={y(r[2])} r={7} fill={DC.gold} />
+          </g>
+        ))}
+      </svg>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
+        <div style={{ fontSize: 20, color: DC.muted, lineHeight: 1.5 }}>每條線＝一次重做；同一次重做的三個方法，用的是同一批題目、同一組前兩人</div>
+        <div style={{ ...card, border: `2px solid ${DC.navy}`, background: DC.navySoft }}>
+          <div style={{ fontSize: 20, fontWeight: 700, color: DC.navy }}>TF-IDF＋邏輯迴歸 比查表</div>
+          <div style={{ fontSize: 44, fontWeight: 700, color: DC.navy }}>+0.77</div>
+          <div style={{ fontSize: 20 }}>5／5 次都贏，但差距小</div>
+        </div>
+        <div style={{ ...card, border: `2px solid ${DC.gold}`, background: DC.goldSoft }}>
+          <div style={{ fontSize: 20, fontWeight: 700, color: DC.goldInk }}>BGE-M3＋邏輯迴歸 比查表</div>
+          <div style={{ fontSize: 44, fontWeight: 700, color: DC.goldInk }}>+3.22</div>
+          <div style={{ fontSize: 20 }}>5／5 次都贏</div>
+        </div>
+        <div style={{ fontSize: 18, color: DC.muted }}>單位：百分點（Recall@10%）</div>
+      </div>
+    </div>
+  );
+}
+
 const deck: Deck = {
   slug: "30-presentation",
   title: "部分標註下的標註分歧預測與複核排序",
@@ -1605,6 +1668,15 @@ const deck: Deck = {
       title: "差距會不會是運氣？重做 5 次：BGE-M3 每次都贏",
       titleNote: "每次隨機換一組「前兩人」",
       render: PairedPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：贏查表嗎",
+      num: "A6",
+      eyebrow: "附錄・Q&A 備用",
+      title: "模型真的贏查表嗎？5 次都贏，但 TF-IDF 只多 0.77",
+      titleNote: "每次隨機換一組「前兩人」",
+      render: ApxSlopePage,
     },
   ],
 };
