@@ -793,8 +793,16 @@ function ErrorPage({ area }: CustomSlideProps) {
 
 // ── 06 結論（合併：結果、建議、學到的事、限制與下一步）────────────
 
+// 第一列直接回答開場的問題（第 2 頁「第 3 人會不會給不同的答案？」）。
 const FINAL_ROWS: { k: string; v: ReactNode; gold?: boolean }[] = [
-  { k: "做到了", v: <>只看前兩人與文字，抓到率 <b>9.5% → 21.8%</b>；一張查表就拿到最好方法的 85%</> },
+  {
+    k: "能猜到嗎",
+    v: (
+      <>
+        <b style={{ color: DC.navy }}>可以，但只猜到一部分</b>：只看前兩人與文字，抓到率 <b>9.5% → 21.8%</b>；一張查表就拿到最好方法的 85%
+      </>
+    ),
+  },
   {
     k: "建議",
     v: (
@@ -825,7 +833,7 @@ function FinalPage({ area }: CustomSlideProps) {
               background: r.gold ? DC.goldSoft : DC.white,
             }}
           >
-            <div style={{ width: 130, flex: "none", fontSize: 28, fontWeight: 700, color: r.gold ? DC.goldInk : DC.navy, whiteSpace: "nowrap" }}>{r.k}</div>
+            <div style={{ width: 150, flex: "none", fontSize: 28, fontWeight: 700, color: r.gold ? DC.goldInk : DC.navy, whiteSpace: "nowrap" }}>{r.k}</div>
             <div style={{ fontSize: 25, lineHeight: 1.5, color: DC.ink }}>{r.v}</div>
           </div>
         ))}
@@ -924,6 +932,7 @@ function CurvesPage({ area }: CustomSlideProps) {
           { label: "訓練", color: DC.gold, dashed: true, pts: GB_LOSS.map(([i, tr]) => [i, tr]) },
           { label: "驗證", color: DC.navy, pts: GB_LOSS.map(([i, , va]) => [i, va]) },
         ]}
+        markers={[{ x: 100, label: "第 100 輪：驗證 loss 停在 0.476" }]}
       />
       <LineFig
         width={half}
@@ -1089,6 +1098,195 @@ function DataMergedPage({ area }: CustomSlideProps) {
   );
 }
 
+// ── 附錄：Q&A 備用頁（放在「謝謝聆聽」之後，報告時不翻）──────────────
+// 對應 docs/30-presentation.mdx 第 7 節最可能被問的四題。
+
+const APX_NOTE = { fontSize: 22, color: DC.muted, lineHeight: 1.5 };
+
+function ApxCallout({ children }: { children: ReactNode }) {
+  return (
+    <div style={{ background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "16px 26px", fontSize: 25, lineHeight: 1.5, color: DC.ink }}>
+      {children}
+    </div>
+  );
+}
+
+// A1 標註人數洩漏答案：取自 Dataset Card 3.3（去重前），與元件 annotation-count-leakage 同一組數字。
+const COUNT_LEAK = [
+  { k: "1 份", r: 0.0, n: 1877 },
+  { k: "2 份", r: 30.7, n: 6103 },
+  { k: "3 份", r: 49.7, n: 31766, kept: true },
+  { k: "4 份", r: 88.1, n: 5533 },
+  { k: "5 份", r: 85.5, n: 12424 },
+];
+
+function ApxCountPage({ area }: CustomSlideProps) {
+  const plotH = area.h - 300;
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>每題的標註人數 vs 有歧見的比例（%）</div>
+      <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 56, padding: "0 60px", borderBottom: `2px solid ${DC.line}` }}>
+        {COUNT_LEAK.map((d) => (
+          <div key={d.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+            <div style={{ fontSize: 34, fontWeight: 700, color: d.kept ? DC.navy : d.r > 80 ? DC.red : DC.muted }}>{d.r.toFixed(1)}%</div>
+            <div style={{ width: "100%", height: Math.max(4, (d.r / 100) * plotH), background: d.kept ? DC.navy : DC.line, borderRadius: "6px 6px 0 0" }} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 56, padding: "0 60px" }}>
+        {COUNT_LEAK.map((d) => (
+          <div key={d.k} style={{ flex: 1, textAlign: "center" }}>
+            <div style={{ fontSize: 24, fontWeight: 700, color: d.kept ? DC.navy : DC.ink }}>{d.k}</div>
+            <div style={{ fontSize: 18, color: DC.muted }}>{d.n.toLocaleString("en-US")} 題{d.kept ? "・只用這組" : ""}</div>
+          </div>
+        ))}
+      </div>
+      <ApxCallout>
+        <b style={{ color: DC.goldInk }}>人數本身就洩漏答案</b>：4–5 人標的題，是「這題不清楚」才加派人手。混進來或拿人數當特徵，模型不用看文字就能猜對；1–2 人標的題則湊不出第 3 份答案。
+      </ApxCallout>
+    </div>
+  );
+}
+
+// A2 全部題目上指標飽和：取自研究規格 8.4 的 full 範圍表（test 4,741 題、K=474）。
+const FULL_ROWS = ["隨便排", "entropy 規則", "查表", "TF-IDF＋邏輯迴歸", "TF-IDF＋梯度提升樹", "BGE-M3＋邏輯迴歸"];
+
+function ApxFullPage({ area }: CustomSlideProps) {
+  const barW = area.w - 40;
+  const certainW = (1588 / 4741) * barW;
+  const kW = (474 / 4741) * barW;
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>
+        測試集全部 4,741 題，取前 10%（<span style={{ color: DC.red }}>紅框，474 題</span>）
+      </div>
+      <div style={{ position: "relative", width: barW, height: 84, marginLeft: 20 }}>
+        <div style={{ position: "absolute", left: 0, top: 6, width: certainW, height: 72, background: DC.goldSoft, border: `1px solid ${DC.gold}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", paddingLeft: kW }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: DC.goldInk }}>前兩人已不同 1,588 題</div>
+          <div style={{ fontSize: 18, color: DC.goldInk }}>100% 有歧見</div>
+        </div>
+        <div style={{ position: "absolute", left: certainW, top: 6, width: barW - certainW, height: 72, background: DC.navySoft, border: `1px solid ${DC.border}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>前兩人一致 3,153 題</div>
+          <div style={{ fontSize: 18, color: DC.navy }}>24.7% 有歧見</div>
+        </div>
+        <div style={{ position: "absolute", left: -4, top: 0, width: kW + 4, height: 84, border: `4px solid ${DC.red}`, borderRadius: 6 }} />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 220px 220px", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
+        {["方法", "P@10%", "R@10%"].map((h, i) => (
+          <div key={h} style={{ fontSize: 20, fontWeight: 700, color: DC.navy, padding: "8px 18px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}`, textAlign: i ? "right" : "left" }}>
+            {h}
+          </div>
+        ))}
+        {FULL_ROWS.map((m, i) => (
+          <Fragment key={m}>
+            <div style={{ fontSize: 20, padding: "3px 18px", borderTop: i ? `1px solid ${DC.border}` : undefined, color: i ? DC.ink : DC.muted }}>{m}</div>
+            <div style={{ fontSize: 20, padding: "3px 18px", borderTop: i ? `1px solid ${DC.border}` : undefined, textAlign: "right", fontVariantNumeric: "tabular-nums", color: i ? DC.ink : DC.muted }}>{i ? "100.0" : "51.0"}</div>
+            <div style={{ fontSize: 20, padding: "3px 18px", borderTop: i ? `1px solid ${DC.border}` : undefined, textAlign: "right", fontVariantNumeric: "tabular-nums", color: i ? DC.ink : DC.muted }}>{i ? "20.1" : "10.2"}</div>
+          </Fragment>
+        ))}
+      </div>
+      <ApxCallout>
+        474 題全落在「前兩人已不同」那一塊，<b style={{ color: DC.goldInk }}>只要把它們排前面就滿分</b>，五種方法分不出高下。所以改在前兩人一致的 3,153 題上比。
+      </ApxCallout>
+    </div>
+  );
+}
+
+// A3 對照組為什麼用查表：entropy 在難題組恆為 0；查表四列取自研究規格 7.1（training 分歧率）。
+const PRIOR_ROWS = [
+  { k: "neutral", r: 43.8 },
+  { k: "ambiguous", r: 34.7 },
+  { k: "negative", r: 22.0 },
+  { k: "positive", r: 12.1 },
+];
+
+function ApxPriorPage({ area }: CustomSlideProps) {
+  const card = { flex: 1, border: `1px solid ${DC.border}`, borderRadius: 14, padding: "22px 28px", display: "flex", flexDirection: "column" as const, gap: 14, background: DC.white };
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 24, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ display: "flex", gap: 32 }}>
+        <div style={card}>
+          <div style={{ fontSize: 26, fontWeight: 700, color: DC.muted }}>entropy 規則（不適用）</div>
+          <div style={{ fontSize: 23, lineHeight: 1.6 }}>
+            前兩人答案一樣 → entropy 必為 <b>0</b>
+            <br />
+            難題組每一題都一樣 → 排序全靠隨機
+          </div>
+          <div style={{ display: "flex", gap: 32, alignItems: "baseline", marginTop: 8 }}>
+            <div>
+              <div style={{ fontSize: 18, color: DC.muted }}>entropy</div>
+              <div style={{ fontSize: 40, fontWeight: 700, color: DC.muted }}>9.9%</div>
+            </div>
+            <div style={{ fontSize: 30, color: DC.muted }}>≈</div>
+            <div>
+              <div style={{ fontSize: 18, color: DC.muted }}>隨便排</div>
+              <div style={{ fontSize: 40, fontWeight: 700, color: DC.muted }}>9.5%</div>
+            </div>
+          </div>
+        </div>
+        <div style={{ ...card, border: `2px solid ${DC.navy}` }}>
+          <div style={{ fontSize: 26, fontWeight: 700, color: DC.navy }}>查表（實際用的對照組）</div>
+          <div style={{ fontSize: 20, color: DC.muted }}>前兩人同意的標籤 → 訓練集裡第 3 人翻盤的比例</div>
+          {PRIOR_ROWS.map((r) => (
+            <div key={r.k} style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <div style={{ width: 140, fontFamily: MONO, fontSize: 20, color: DC.ink }}>{r.k}</div>
+              <div style={{ flex: 1, background: DC.sunken, borderRadius: 6 }}>
+                <div style={{ width: `${(r.r / 50) * 100}%`, height: 26, background: DC.navy, borderRadius: 6 }} />
+              </div>
+              <div style={{ width: 80, textAlign: "right", fontSize: 24, fontWeight: 700, color: DC.navy }}>{r.r.toFixed(1)}%</div>
+            </div>
+          ))}
+          <div style={{ fontSize: 22 }}>
+            抓到率 <b style={{ fontSize: 30, color: DC.navy }}>18.5%</b>，不用訓練、不看文字
+          </div>
+        </div>
+      </div>
+      <ApxCallout>
+        entropy 在難題組恆為 0 是數學事實，不是看了結果才換。改比查表讓對照<b style={{ color: DC.goldInk }}>更嚴格</b>：模型對 entropy 看起來贏一倍，對查表其實只多 0.8（TF-IDF）與 3.2（BGE-M3）。
+      </ApxCallout>
+    </div>
+  );
+}
+
+// A4 課程技術對照：取自 docs/30-presentation.mdx 7.1「課內直接用上」。
+const COURSE_ROWS: [string, string, string][] = [
+  ["NumPy、Pandas", "資料整理、露 2 藏 1", "第 3 週"],
+  ["邏輯迴歸（sigmoid、交叉熵）", "方法 3、5", "第 5 週"],
+  ["L1／L2 正則化（調 C）", "邏輯迴歸調參", "第 6 週"],
+  ["Pipeline", "TF-IDF／PCA → 分類器", "第 6 週"],
+  ["先切分再處理（防資料洩漏）", "只在訓練集 fit；洩漏測試", "第 5–7 週"],
+  ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
+  ["class_weight='balanced'", "調參格線", "第 7 週"],
+  ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
+  ["TF-IDF", "方法 3、4", "第 12 週"],
+  ["Gradient Boosting", "方法 4", "第 12 週"],
+  ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
+];
+
+function ApxCoursePage({ area }: CustomSlideProps) {
+  const cell = { fontSize: 19, padding: "3px 18px", borderTop: `1px solid ${DC.border}` };
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 10, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1.2fr 160px", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
+        {["課堂技術", "專題裡用在哪", "課程週次"].map((h) => (
+          <div key={h} style={{ fontSize: 20, fontWeight: 700, color: DC.navy, padding: "9px 18px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` }}>
+            {h}
+          </div>
+        ))}
+        {COURSE_ROWS.map(([t, w, wk]) => (
+          <Fragment key={t}>
+            <div style={{ ...cell, fontWeight: 700, color: DC.ink }}>{t}</div>
+            <div style={cell}>{w}</div>
+            <div style={{ ...cell, color: DC.muted }}>{wk}</div>
+          </Fragment>
+        ))}
+      </div>
+      <div style={APX_NOTE}>課外、由問題設定逼出來的：按題目分組的 GroupKFold、Recall@K%、露 2 藏 1 的設定、多 seed 與配對比較</div>
+    </div>
+  );
+}
+
 const deck: Deck = {
   slug: "30-presentation",
   title: "部分標註下的標註分歧預測與複核排序",
@@ -1222,6 +1420,38 @@ const deck: Deck = {
       eyebrow: "結論",
       title: "在這個任務上，升級「看文字的方式」比升級模型有用",
       render: FinalPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：人數洩漏",
+      num: "A1",
+      eyebrow: "附錄・Q&A 備用",
+      title: "為什麼只留 3 人標的題？",
+      render: ApxCountPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：全部題目",
+      num: "A2",
+      eyebrow: "附錄・Q&A 備用",
+      title: "為什麼不在全部題目上比？前 10% 人人滿分",
+      render: ApxFullPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：對照組",
+      num: "A3",
+      eyebrow: "附錄・Q&A 備用",
+      title: "為什麼對照組用查表，不用 entropy？",
+      render: ApxPriorPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：課程對照",
+      num: "A4",
+      eyebrow: "附錄・Q&A 備用",
+      title: "用到哪些課堂技術",
+      render: ApxCoursePage,
     },
   ],
 };
