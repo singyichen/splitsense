@@ -48,8 +48,8 @@ const NODES: DNode[] = [
     id: "feat",
     kind: "emph",
     type: "特徵（模型看得到）",
-    title: "留言＋2 份",
-    sub: ["TF-IDF 或 BGE-M3", "＋ 前兩人答案"],
+    title: "留言＋前兩人答案",
+    sub: ["TF-IDF 或 BGE-M3", "→ 8 個特徵"],
     desc: "模型的輸入只有留言和露出的兩份標註。留言轉成 TF-IDF 或 BGE-M3 語意向量，再接上前兩人答案的 8 個特徵。",
     x: 840,
     y: 40,
@@ -147,7 +147,7 @@ const EDGES: DEdge[] = [
 
 // 預設（沒點選）時就看得到的兩行重點；放在左下空白處，PPTX 截圖也會帶到
 const NOTES: DNote[] = [
-  { x: 16, y: 330, text: "模型輸入：留言＋兩份可見標註", tone: "navy", bold: true, size: 20 },
+  { x: 16, y: 330, text: "模型輸入：留言＋前兩人答案", tone: "navy", bold: true, size: 20 },
   { x: 16, y: 362, text: "答案：第 3 份算出，訓練與評估都用", tone: "gold", bold: true, size: 20 },
   { x: 16, y: 420, text: "開場例子", tone: "ink", bold: true, size: 18 },
   { x: 16, y: 450, text: "前兩人 positive、positive", tone: "muted", size: 18 },
@@ -162,7 +162,7 @@ export default function ExperimentArchitecture({ panel = true }: { panel?: boole
       notes={NOTES}
       height={600}
       panel={panel}
-      label="整體架構：31,603 題按題目切分，每題露出兩份、藏起第三份。留言和露出的兩份是特徵，交給五種方法排序；第三份只用來算答案，作為訓練的學習目標與評估的標準答案，不能當特徵。在前兩人一致的 3,153 題裡取前 10% 共 315 題，用 Recall@10% 評估。"
+      label="整體架構：31,603 題按題目切分，每題露出兩份、藏起第三份。留言和露出的兩份（前兩人答案）是特徵，交給五種方法排序；第三份只用來算答案，作為訓練的學習目標與評估的標準答案，不能當特徵。在前兩人一致的 3,153 題裡取前 10% 共 315 題，用 Recall@10% 評估。"
     />
   );
 }
