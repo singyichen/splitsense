@@ -103,5 +103,5 @@
         <rect x="128" y="614" width="16" height="10" rx="2" fill="#ed9b26" stroke="#c7641a" fill-opacity="0.10"/>
         <text x="152" y="624" class="lg muted">拿到最佳模型 85% 效果的透明規則</text>
         <text x="420" y="624" class="lg muted">結論採階梯 2 ＋ BGE-M3：對查表贏 3.22 個百分點，5 個 seed 全勝</text>
-        <text x="968" y="624" text-anchor="end" class="lg muted mono">難題組 3,153 題，上限 40.5%</text>
+        <text x="968" y="624" text-anchor="end" class="lg muted mono">難題組 3,153 題（第 1 組），上限約 40.5%（5 組平均）</text>
       </svg>

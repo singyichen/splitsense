@@ -97,7 +97,7 @@ export default function ModelLadder() {
         模型階梯共六層，數字是難題組的 Recall@10%：0 隨機排序 9.5、1 可見標籤 entropy 9.9、
         1.5 同意標籤先驗 18.5、2 Logistic Regression 以 TF-IDF 為 19.3、換成 BGE-M3 為 21.8、
         3 Gradient Boosting 19.4，另有一層零樣本大語言模型課堂版不做。
-        難題組 {HARD_N} 題，理論上限 {CEILING}。展開任一層可看到它的超參數與前一層答不了的問題。
+        難題組 {HARD_N} 題（第 1 組），理論上限約 {CEILING}（5 組平均）。展開任一層可看到它的超參數與前一層答不了的問題。
       </p>
 
       <ol className="space-y-2">

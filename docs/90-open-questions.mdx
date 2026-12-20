@@ -91,7 +91,7 @@ artifacts/        eda/  manifests/（.gitignore）
 
 **決議（2026-10-31）：Gradient Boosting**，實作為 `HistGradientBoostingClassifier` + `TruncatedSVD(n_components=200)`，調 `learning_rate` 與 `max_depth`。
 
-**理由**：TF-IDF 是 31,451 維稀疏矩陣，Random Forest 的 `max_depth` 格線在這種高維稀疏輸入上很難調得好，而 `HistGradientBoostingClassifier` 搭配降維後速度與表現都更可控。
+**理由**：TF-IDF 加 8 個可見特徵是 31,451 維稀疏矩陣（TF-IDF 本身 31,443 維），Random Forest 的 `max_depth` 格線在這種高維稀疏輸入上很難調得好，而 `HistGradientBoostingClassifier` 搭配降維後速度與表現都更可控。
 
 **實測後的附帶結論**：非線性模型在這個任務上**沒有實質增益**。PR-AUC 44.6 對 Logistic Regression 的 42.8（+1.8 個百分點），但主要指標 `R@10%` 完全相同（都是 19.4，標準差重疊），調參耗時 111 秒對 10 秒。依研究規格 8.7 的決策規則，結論採 Logistic Regression——透明、快、係數可讀。樹模型留在報告裡當「檢查過非線性」的證據。
 

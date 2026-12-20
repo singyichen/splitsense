@@ -104,7 +104,7 @@ const STAGES: Stage[] = [
       },
     ],
     stats: [
-      { value: "31,451", label: "TF-IDF 維度" },
+      { value: "31,443", label: "TF-IDF 維度" },
       { value: "4,741", label: "test item" },
       { value: "3,153", label: "hard 子集" },
     ],

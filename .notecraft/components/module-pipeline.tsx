@@ -66,7 +66,7 @@ const LAYERS: Layer[] = [
 
 const LAYER_SPECS: Record<string, string[]> = {
   "2": ["item-level 70/15/15", "揭露 2 份"],
-  "3": ["TF-IDF 31,451 維", "bge-m3 → PCA 64"],
+  "3": ["TF-IDF 31,443 維", "bge-m3 → PCA 64"],
   "4": ["階梯 0–3 ＋ BGE", "full／hard", "配對比較"],
 };
 

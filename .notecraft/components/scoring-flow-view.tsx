@@ -36,9 +36,9 @@ const NODES: DNode[] = [
     id: "tfidf",
     kind: "step",
     type: "字詞統計・TF-IDF",
-    title: "31,451 維",
+    title: "31,443 維",
     sub: ["每個字或兩字詞一欄"],
-    desc: "TfidfVectorizer 取單字與兩字詞，共 31,451 欄，大部分是 0。只知道出現哪些字，不知道整句話的意思。",
+    desc: "TfidfVectorizer 取單字與兩字詞，共 31,443 欄，大部分是 0；再接上 8 個前兩人答案特徵，總輸入 31,451 維。只知道出現哪些字，不知道整句話的意思。",
     x: 320,
     y: 60,
     w: 270,
@@ -177,7 +177,7 @@ export default function ScoringFlowView({ panel = true }: { panel?: boolean }) {
       nodes={NODES}
       edges={EDGES}
       panel={panel}
-      label="模型流程：一則留言轉成字詞統計（31,451 維）或語意向量（1,024 維，PCA 壓成 64 維），二選一，接上前兩人答案的 8 個特徵，交給邏輯迴歸輸出會有爭議的機率，排序後取前 10% 送人工檢查。調參用 GridSearchCV 加 GroupKFold，以題目分組。"
+      label="模型流程：一則留言轉成字詞統計（31,443 維）或語意向量（1,024 維，PCA 壓成 64 維），二選一，接上前兩人答案的 8 個特徵，交給邏輯迴歸輸出會有爭議的機率，排序後取前 10% 送人工檢查。調參用 GridSearchCV 加 GroupKFold，以題目分組。"
     />
   );
 }

@@ -478,7 +478,7 @@ BGE-M3 畫在階梯 2 的同一列，不是新的一層：它只把那一層的*
 | negative | 22.0% |
 | positive | 12.1% |
 
-階梯 3 定案為 Gradient Boosting（Q3）。樹模型吃不下 31,451 維稀疏矩陣，先以 `TruncatedSVD(n_components=200)` 降維再接分類器——這讓它與 Logistic Regression 的輸入維度不同，判讀時要說明；7.2 對 Embedding 也採同樣做法。
+階梯 3 定案為 Gradient Boosting（Q3）。樹模型吃不下 31,451 維稀疏矩陣（TF-IDF 31,443 維＋8 個可見特徵），先以 `TruncatedSVD(n_components=200)` 降維再接分類器——這讓它與 Logistic Regression 的輸入維度不同，判讀時要說明；7.2 對 Embedding 也採同樣做法。
 
 TF-IDF 不移除 stopwords 的理由：文字中位數只有 60 字元，否定詞、程度詞與模糊詞本身就是分歧訊號（見 8.6 的錯誤類型），移除等於丟掉要預測的東西。
 
@@ -723,7 +723,7 @@ import MetricSaturation from '@notes/components/metric-saturation'
 | 範圍 | 定義 | 回答什麼 | test item 數 | 分歧盛行率 |
 | --- | --- | --- | ---: | ---: |
 | **full** | 整個 test split | 固定預算下實務上能涵蓋多少分歧 | 4,741 | 49.82% |
-| **hard** | 可見 2 份一致的子集 | 模型能不能找出前兩人暫時一致、但其實有爭議的題目 | 3,153 | 24.67% |
+| **hard** | 可見 2 份一致的子集 | 模型能不能找出前兩人暫時一致、但其實有爭議的題目 | 3,153（第 1 組） | 24.67%（5 組平均） |
 
 **定案的報告方式**：先用 full 範圍說明指標為什麼飽和——那本身是結論，對應 8.7 決策規則第一列「可見 entropy 已經最好 → 先採透明規則排序」——再切到 hard 範圍呈現真正的差異。只報 full 會得出「ML 勝不過規則」這個**指標假象**而非真實結果。
 
@@ -763,7 +763,7 @@ full 範圍的模型與查表採**部署式排序**（Q12）：可見已不一�
 這張表的作用是**證明指標在這裡已經壞掉**：五個方法的 `P@10%` 全是 100.0 ± 0.0、`R@10%` 全是 20.1 ± 0.0，一個都分不開。唯一還有區分力的是 PR-AUC（83.4 → 90.4 → 93.2／93.4／93.6），因為它看整條排序曲線而不是 10% 那一個操作點。hard 範圍把 BGE 的 `R@10%` 從 19.3 拉到 21.8，在 full 範圍完全看不到——這就是 8.2.1 以 hard 為主要範圍的理由。
 
 :::define{id="result.hard-ladder" label="hard 範圍結果表"}
-**範圍 hard**（test item 3,153、盛行率 24.67%、`K=315`、`R@10%` 上限 40.5%）：
+**範圍 hard**（test item 3,153、`K=315` 為第 1 組；盛行率 24.67%、`R@10%` 上限 40.5% 為 5 組平均，第 1 組是 315／774＝40.7%）：
 
 | 模型 | runs | PR-AUC | P@5% | R@5% | P@10% | R@10% | Lift@10% |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -1185,7 +1185,7 @@ visible_annotation_count
 | 項目 | 選擇 | 理由 |
 | --- | --- | --- |
 | 文字特徵 | TF-IDF（scikit-learn） | 課堂版主線，不依賴 GPU 與外部模型 |
-| 分類器 | scikit-learn `LogisticRegression` 與 `HistGradientBoostingClassifier`（Q3） | 對應規範的「模型比較」；樹模型吃不下 31,451 維稀疏矩陣，先以 `TruncatedSVD(200)` 降維 |
+| 分類器 | scikit-learn `LogisticRegression` 與 `HistGradientBoostingClassifier`（Q3） | 對應規範的「模型比較」；樹模型吃不下 31,451 維稀疏矩陣（TF-IDF 31,443＋8），先以 `TruncatedSVD(200)` 降維 |
 | 調參 | `GridSearchCV` + `GroupKFold`（group 為 `item_id`） | 避免同 item 跨折洩漏 |
 | Embedding | `BAAI/bge-m3` 本機推論（`sentence-transformers`，optional extra `embed`） | 開源、多語、可本機跑，英文與繁中共用同一管線；列為 optional extra，讓不做這一項的人不必裝 torch |
 | 圖模型框架 | PyTorch Geometric [`HeteroData`](https://pytorch-geometric.readthedocs.io/en/latest/notes/heterogeneous.html) | 可分別保存不同 node 與 edge type，支援異質 GraphSAGE |

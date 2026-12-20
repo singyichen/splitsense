@@ -93,7 +93,7 @@ prompt: |
   往下四層，每層左側是模組與腳本的 chip、右側是虛線框的「寫出」目錄、底部一行紅褐色的不變量：
   1 取得資料（data.py、eda.py → run_eda.py → data/raw、artifacts/eda）；
   2 資料協議（split.py、reveal.py → build_dataset.py → artifacts/manifests；item-level 70/15/15、揭露 2 份）；
-  3 特徵（features.py、embeddings.py → embed_texts.py → artifacts/embeddings；TF-IDF 31,451 維、bge-m3 → PCA 64）；
+  3 特徵（features.py、embeddings.py → embed_texts.py → artifacts/embeddings；TF-IDF 31,443 維、bge-m3 → PCA 64）；
   4 模型與分析（baselines.py、models.py、error_analysis.py → run_models.py 等 3 支）。
   最底一塊是六支腳本的執行順序與四層共用的 config.py、metrics.py。
   套件與路徑一律做成等寬字小 chip 讓讀者用掃的。禁用 emoji，圖示用 lucide-react。
@@ -146,7 +146,7 @@ type: diagram
 prompt: |
   互動流程圖：一則留言怎麼變成一個分數。
   輸入兩個虛線框：一則留言、前兩人的答案。
-  留言分兩路：字詞統計 TF-IDF（31,451 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。
+  留言分兩路：字詞統計 TF-IDF（31,443 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。
   與前兩人答案的 8 個特徵一起進邏輯迴歸（輸出會有爭議的機率）→ 排序 → 金色框「前 10%」人工檢查。
   下方虛線框：GridSearchCV ＋ GroupKFold，73,596 列 = 2 萬多題 × 5 次重做，以題目分組，虛線指向邏輯迴歸「選參數」。
   點方框看說明，與 pipeline-container-view 同一套視覺語言。禁用 emoji。
@@ -156,7 +156,7 @@ status: generated
 
 import ScoringFlowView from '@notes/components/scoring-flow-view'
 
-<GeneratedFrame id="scoring-flow-view" type="diagram" prompt={"互動流程圖：一則留言怎麼變成一個分數。\n輸入兩個虛線框：一則留言、前兩人的答案。\n留言分兩路：字詞統計 TF-IDF（31,451 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。\n與前兩人答案的 8 個特徵一起進邏輯迴歸（輸出會有爭議的機率）→ 排序 → 金色框「前 10%」人工檢查。\n下方虛線框：GridSearchCV ＋ GroupKFold，73,596 列 = 2 萬多題 × 5 次重做，以題目分組，虛線指向邏輯迴歸「選參數」。\n點方框看說明，與 pipeline-container-view 同一套視覺語言。禁用 emoji。"} caption="一則留言怎麼變成一個分數：文字表示二選一，接上前兩人答案，排序取前 10%">
+<GeneratedFrame id="scoring-flow-view" type="diagram" prompt={"互動流程圖：一則留言怎麼變成一個分數。\n輸入兩個虛線框：一則留言、前兩人的答案。\n留言分兩路：字詞統計 TF-IDF（31,443 維）、語意向量 BGE-M3（1,024 維）→ PCA（64 維），標「二選一」。\n與前兩人答案的 8 個特徵一起進邏輯迴歸（輸出會有爭議的機率）→ 排序 → 金色框「前 10%」人工檢查。\n下方虛線框：GridSearchCV ＋ GroupKFold，73,596 列 = 2 萬多題 × 5 次重做，以題目分組，虛線指向邏輯迴歸「選參數」。\n點方框看說明，與 pipeline-container-view 同一套視覺語言。禁用 emoji。"} caption="一則留言怎麼變成一個分數：文字表示二選一，接上前兩人答案，排序取前 10%">
   <ScoringFlowView client:idle />
 </GeneratedFrame>
 
@@ -303,4 +303,4 @@ diagrams/<name>.html          原始檔，改圖改這個
 | BERT、大語言模型 | GoEmotions 公開且被大量使用，LLM 預訓練幾乎確定看過這些留言甚至標籤，分數不可檢驗（Q9）。論文階段仍為必做 |
 | PyTorch Geometric | GraphSAGE 屬論文延伸選做。torch 本身已隨 `embed` extra 進來，但只用於 `bge-m3` 推論，沒有自己訓練任何神經網路 |
 | CUDA GPU | 本機沒有。`bge-m3` 的編碼走 Apple MPS（31,603 筆 248 秒），其餘全在 CPU 上跑完 |
-| Random Forest | Q3 定案改用 `HistGradientBoostingClassifier`——TF-IDF 是 31,451 維稀疏矩陣，RF 的 `max_depth` 格線難調 |
+| Random Forest | Q3 定案改用 `HistGradientBoostingClassifier`——TF-IDF 加 8 個可見特徵是 31,451 維稀疏矩陣，RF 的 `max_depth` 格線難調 |

@@ -340,9 +340,9 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
     k: "變成數字",
     v: (
       <>
-        TF-IDF：<b>31,443</b> 個數字（每個字或兩字詞一欄）
+        TF-IDF：<b>31,443</b> 個文字特徵（每個字或兩字詞一欄）
         <br />
-        或 BGE-M3：<b>1,024</b> 個 → PCA 壓成 <b>64</b> 個
+        或 BGE-M3：<b>1,024</b> 維 → PCA 壓成 <b>64</b> 維
       </>
     ),
   },
@@ -358,6 +358,9 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
               {name} <b style={{ color: DC.navy }}>{val}</b>
             </span>
           ))}
+        </div>
+        <div style={{ fontSize: 20, color: DC.muted, marginTop: 8 }}>
+          TF-IDF 路徑總輸入：31,443 ＋ 8 ＝ <b style={{ color: DC.ink }}>31,451</b> 維
         </div>
       </>
     ),
@@ -433,7 +436,7 @@ const FEAT_DEF: { k: string; note: ReactNode; v: string }[] = [
 ];
 
 function FeaturePage({ area }: CustomSlideProps) {
-  const card = { border: `1px solid ${DC.border}`, borderRadius: 14, padding: "12px 20px", background: DC.white, display: "flex", flexDirection: "column" as const, gap: 7 };
+  const card = { border: `1px solid ${DC.border}`, borderRadius: 14, padding: "12px 20px", background: DC.white, display: "flex", flexDirection: "column" as const, gap: 5 };
   const h = { fontSize: 24, fontWeight: 700, color: DC.navy };
   const sub = { fontSize: 17, color: DC.muted, lineHeight: 1.4 };
   return (
@@ -453,6 +456,7 @@ function FeaturePage({ area }: CustomSlideProps) {
             </div>
           ))}
           <div style={sub}>罕見的詞組（meant that）權重高，常見的 that 權重低</div>
+          <div style={{ fontSize: 19, fontWeight: 700, color: DC.navy }}>TF-IDF 模型輸入＝31,443 個文字特徵＋8 個標註特徵＝31,451 維</div>
         </div>
         <div style={card}>
           <div style={h}>BGE-M3：整句 → 1,024 個數字 → PCA 64 個</div>
@@ -940,7 +944,7 @@ const FINAL_ROWS: { k: string; v: ReactNode; gold?: boolean }[] = [
   },
   { k: "學到", v: <>資料會偷給答案（標註人數）・分數會失靈（改在難題上比）・對照組要夠強（比查表）</> },
   { k: "課堂技術", v: <>邏輯迴歸輸出機率・Pipeline ＋ GridSearchCV・PCA 降維・混淆矩陣與分類報告</> },
-  { k: "還不夠", v: <>以第 1 組為例，固定複核前 10% 時理論上限 40.7%，開場那則也沒抓到；下一步加入標註者歷史、做繁體中文資料</> },
+  { k: "還不夠", v: <>固定複核前 10% 時，理論上限約四成；開場案例仍未被抓到。下一步加入標註者歷史、做繁體中文資料</> },
 ];
 
 function FinalPage({ area }: CustomSlideProps) {
@@ -1081,7 +1085,7 @@ function CurvesPage({ area }: CustomSlideProps) {
 }
 
 // 指標＋評估範圍（原 16、17）：上方嵌 @ai-visualize 元件 review-routing-flow（橫向分流圖），下方用第 1 組隨機的實際數字講 R@10%。
-// 3,153 題、盛行率 24.55% → 774 題有爭議；K＝315，上限 315／774＝40.7%。
+// 第 1 組：3,153 題、盛行率 24.55% → 774 題有爭議；K＝315，上限 315／774＝40.7%。5 組平均上限 40.48%（2026-12-20 由 split／reveal 重算）。
 function MetricScopePage({ dark, live, area }: CustomSlideProps) {
   const diagH = 330;
   return (
@@ -1095,13 +1099,14 @@ function MetricScopePage({ dark, live, area }: CustomSlideProps) {
           <div style={{ fontSize: 26, color: DC.ink }}>
             <Tex tex={String.raw`= \dfrac{\text{前 315 題抓到的爭議題}}{\text{這 3,153 題裡的全部爭議題（774）}}`} />
           </div>
+          <div style={{ fontSize: 20, color: DC.muted, whiteSpace: "nowrap" }}>（第 1 組示例）</div>
         </div>
         <div style={{ fontSize: 22, color: DC.muted, display: "flex", alignItems: "center", whiteSpace: "pre" }}>
-          隨便挑約 <b style={{ color: DC.ink }}>10%</b>・最好的方法 <b style={{ color: DC.goldInk }}>21.8%</b>・上限 <Tex tex={String.raw`\dfrac{315}{774}`} />＝<b style={{ color: DC.ink }}>40.7%</b>
+          隨便挑約 <b style={{ color: DC.ink }}>10%</b>・最好的方法 <b style={{ color: DC.goldInk }}>21.8%</b>・第 1 組理論上限 <Tex tex={String.raw`\dfrac{315}{774}`} />＝<b style={{ color: DC.ink }}>40.7%</b>
         </div>
       </div>
       <div style={{ fontSize: 19, color: DC.muted }}>
-        不用準確率：人力只夠看前 10%。題數為第 1 組隨機；每個方法都在同一批題目重做 5 次、逐次配對比較
+        不用準確率：人力只夠看前 10%。本頁用第 1 組實際題數說明公式；跨 5 組彙整的理論上限約為 40.5%。
       </div>
     </div>
   );
@@ -1596,7 +1601,7 @@ const deck: Deck = {
       num: "05",
       eyebrow: "模型評估",
       title: "BGE-M3 最好，但查表已經拿到大部分",
-      titleNote: "各次取前兩人一致題目的前 10%，結果取五次平均",
+      titleNote: "模型成績為 5 次平均；對應的理論上限約 40.5%",
       callout: {
         icon: "lightbulb",
         text: "一張查表就從 9.5% 翻倍到 18.5%。重做 5 次：換成 BGE-M3 每次都贏（5／5，平均 +2.45）；換成梯度提升樹只贏 2 次，平均 +0.05，跟沒換一樣。",
