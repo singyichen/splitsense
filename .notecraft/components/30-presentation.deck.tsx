@@ -653,17 +653,17 @@ const LEARN: { f: number; tfidf: number; bge: number }[] = [
 // ── 7 結果 ──────────────────────────────────────────────────
 
 const RESULTS = [
-  { m: "隨便排", r: 9.5 },
-  { m: "查表", r: 18.5 },
-  { m: "TF-IDF", r: 19.3 },
-  { m: "更複雜的模型", r: 19.4 },
-  { m: "BGE-M3", r: 21.8 },
+  { m: "隨便排", sub: "", r: 9.5 },
+  { m: "查表", sub: "", r: 18.5 },
+  { m: "TF-IDF", sub: "＋邏輯迴歸", r: 19.3 },
+  { m: "TF-IDF", sub: "＋梯度提升樹", r: 19.4 },
+  { m: "BGE-M3", sub: "＋邏輯迴歸", r: 21.8 },
 ];
 
 // 比照作業 6 的長條圖：標題註明測試集，數值標在長條上方。
 function ResultsPage({ area }: CustomSlideProps) {
   const max = 25;
-  const plotH = area.h - 150;
+  const plotH = area.h - 185;
   return (
     <div style={{ height: area.h, display: "flex", flexDirection: "column", fontFamily: FONT_TC, color: DC.body }}>
       <div style={{ fontSize: 26, fontWeight: 700, color: DC.ink }}>Recall@10%（各次取前兩人一致題目的前 10%，五次平均）</div>
@@ -672,7 +672,7 @@ function ResultsPage({ area }: CustomSlideProps) {
           const best = d.r === Math.max(...RESULTS.map((x) => x.r));
           const base = d.m === "隨便排";
           return (
-            <div key={d.m} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+            <div key={d.m + d.sub} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
               <div style={{ fontSize: 40, fontWeight: 700, color: best ? DC.goldInk : base ? DC.muted : DC.navy }}>{d.r.toFixed(1)}%</div>
               <div style={{ width: "100%", height: (d.r / max) * plotH, background: best ? DC.gold : base ? DC.line : DC.navy, borderRadius: "6px 6px 0 0" }} />
             </div>
@@ -681,8 +681,9 @@ function ResultsPage({ area }: CustomSlideProps) {
       </div>
       <div style={{ display: "flex", gap: 56, padding: "12px 40px 0" }}>
         {RESULTS.map((d) => (
-          <div key={d.m} style={{ flex: 1, textAlign: "center", fontSize: 24, fontWeight: 700, color: DC.ink }}>
+          <div key={d.m + d.sub} style={{ flex: 1, textAlign: "center", fontSize: 24, fontWeight: 700, color: DC.ink, lineHeight: 1.35 }}>
             {d.m}
+            {d.sub && <div>{d.sub}</div>}
           </div>
         ))}
       </div>
