@@ -334,10 +334,10 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
   },
   {
     n: "③",
-    k: "加上前兩人",
+    k: "加上前兩人答案",
     v: (
       <>
-        ＋ positive、positive → <b>8</b> 個特徵
+        <b>8</b> 個特徵
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", justifyContent: "start", gap: "6px 10px", marginTop: 8 }}>
           {VISIBLE_FEATS.map(([name, val]) => (
             <span key={name} style={{ fontSize: 20, lineHeight: 1.3, padding: "4px 12px", borderRadius: 8, background: DC.navySoft, color: DC.body, whiteSpace: "nowrap" }}>
