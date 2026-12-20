@@ -11,9 +11,23 @@ import { DGAP, DS } from "@/components/deck/scale";
 import { dkt } from "@/components/deck/theme";
 import { Chart, Kpi } from "@/components/deck/blocks";
 import { Lock } from "lucide-react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import { C as DC } from "@notes/components/lib/node-diagram";
 import ExperimentArchitecture from "@notes/components/experiment-architecture";
 import ReviewRoutingFlow from "@notes/components/review-routing-flow";
+
+// 投影片上的分式一律用 KaTeX 排成上下分式，不用「÷」。中文放在 \text{} 裡。
+// 中文字用簡報字型，避免落到系統襯線字。
+const TEX_CSS = `.tex-tc .katex .text{font-family:"Noto Sans TC","PingFang TC",sans-serif}`;
+function Tex({ tex }: { tex: string }) {
+  return (
+    <span className="tex-tc" style={{ display: "inline-block", lineHeight: "normal" }}>
+      <style>{TEX_CSS}</style>
+      <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />
+    </span>
+  );
+}
 
 // ── 嵌入筆記元件：量自然尺寸後等比縮放到可用區（可放大，上限 maxScale）──────
 // 筆記元件是為 ~700px 版心設計的；投影片 1600×900 下原尺寸太小，FitToArea 只縮不放。
@@ -410,12 +424,12 @@ const TFIDF_EX: [string, number][] = [
 ];
 
 // 特徵欄直接寫意思；note 補充標籤名稱或算法。
-const FEAT_DEF: { k: string; note: string; v: string }[] = [
+const FEAT_DEF: { k: string; note: ReactNode; v: string }[] = [
   { k: "4 個標籤各被前兩人選了幾次", note: "positive／negative／ambiguous／neutral", v: "2／0／0／0" },
   { k: "前兩人是否不同（0／1）", note: "", v: "0" },
   { k: "兩個答案的分散程度", note: "entropy，0＝完全一致", v: "0" },
   { k: "出現幾種不同標籤", note: "", v: "1" },
-  { k: "最多票和第二多票的差距", note: "（最多票 − 次多票）÷ 2", v: "1" },
+  { k: "最多票和第二多票的差距", note: <Tex tex={String.raw`\dfrac{\text{最多票} - \text{次多票}}{2}`} />, v: "1" },
 ];
 
 function FeaturePage({ area }: CustomSlideProps) {
@@ -753,7 +767,7 @@ function bluesAlpha(t: number, alpha = 0.3): string {
 
 function CmFigure({ title, m, sub }: { title: string; m: [[number, number], [number, number]]; sub: [[string, string], [string, string]] }) {
   const max = Math.max(...m.flat());
-  const cell = 190;
+  const cell = 180;
   const tick = { fontSize: 22, color: DC.ink };
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
@@ -798,7 +812,7 @@ function ConfusionPage({ area }: CustomSlideProps) {
       </div>
       <div style={{ display: "flex", gap: 24 }}>
         {[
-          { k: "送去檢查的，真的有爭議", v: "48% → 53%", note: "precision＝抓到 ÷（抓到＋誤報）：786 ÷ 1,631 → 791 ÷ 1,501" },
+          { k: "送去檢查的，真的有爭議", v: "48% → 53%", note: <Tex tex={String.raw`\text{precision} = \dfrac{\text{抓到}}{\text{抓到} + \text{誤報}}:\ \dfrac{786}{1{,}631} \to \dfrac{791}{1{,}501}`} /> },
           { k: "誤報", v: "845 → 710（少 135 題）", note: "右上角那格：845 − 710 ＝ 135" },
         ].map((x) => (
           <div key={x.k} style={{ flex: 1, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "6px 24px", display: "flex", flexDirection: "column", gap: 0 }}>
@@ -1076,12 +1090,14 @@ function MetricScopePage({ dark, live, area }: CustomSlideProps) {
         <ReviewRoutingFlow panel={false} />
       </Fit>
       <div style={{ border: `1px solid ${DC.border}`, borderRadius: 12, padding: "20px 28px", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy }}>抓到率（Recall）R@10%</div>
-        <div style={{ fontSize: 30, color: DC.ink }}>
-          ＝ 前 315 題抓到的爭議題 ÷ 這 3,153 題裡的全部爭議題（774）
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: DC.navy, whiteSpace: "nowrap" }}>抓到率（Recall）R@10%</div>
+          <div style={{ fontSize: 26, color: DC.ink }}>
+            <Tex tex={String.raw`= \dfrac{\text{前 315 題抓到的爭議題}}{\text{這 3,153 題裡的全部爭議題（774）}}`} />
+          </div>
         </div>
-        <div style={{ fontSize: 22, color: DC.muted }}>
-          隨便挑約 <b style={{ color: DC.ink }}>10%</b>・最好的方法 <b style={{ color: DC.goldInk }}>21.8%</b>・上限 315 ÷ 774＝<b style={{ color: DC.ink }}>40.7%</b>
+        <div style={{ fontSize: 22, color: DC.muted, display: "flex", alignItems: "center", whiteSpace: "pre" }}>
+          隨便挑約 <b style={{ color: DC.ink }}>10%</b>・最好的方法 <b style={{ color: DC.goldInk }}>21.8%</b>・上限 <Tex tex={String.raw`\dfrac{315}{774}`} />＝<b style={{ color: DC.ink }}>40.7%</b>
         </div>
       </div>
       <div style={{ fontSize: 19, color: DC.muted }}>
