@@ -298,6 +298,19 @@ function MethodPage({ area }: CustomSlideProps) {
 // reveal seed 0、hard 範圍 3,153 題算出；5 seed 平均 R@10% 重現為 21.8，與研究規格一致。
 // 前兩人都說正面的翻盤率 12.1% 取自研究規格 8.4（同意標籤先驗）。
 
+// 前兩人答案轉成的 8 個特徵：src/splitsense/features.py visible_features()；值為開場那則（positive、positive）。
+// vote_margin＝(最多票 − 次多票) ÷ 露出份數＝(2 − 0) ÷ 2＝1。
+const VISIBLE_FEATS: [string, string][] = [
+  ["positive 票數", "2"],
+  ["negative 票數", "0"],
+  ["ambiguous 票數", "0"],
+  ["neutral 票數", "0"],
+  ["兩人不同", "0"],
+  ["entropy", "0"],
+  ["標籤種類數", "1"],
+  ["票差", "1"],
+];
+
 const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
   {
     n: "①",
@@ -313,13 +326,28 @@ const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
     k: "變成數字",
     v: (
       <>
-        TF-IDF：<b>31,451</b> 個數字（每個字或兩字詞一欄）
+        TF-IDF：<b>31,443</b> 個數字（每個字或兩字詞一欄）
         <br />
         或 BGE-M3：<b>1,024</b> 個 → PCA 壓成 <b>64</b> 個
       </>
     ),
   },
-  { n: "③", k: "加上前兩人", v: <>＋ positive、positive（共 <b>8</b> 個特徵）</> },
+  {
+    n: "③",
+    k: "加上前兩人",
+    v: (
+      <>
+        ＋ positive、positive → <b>8</b> 個特徵
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", justifyContent: "start", gap: "6px 10px", marginTop: 8 }}>
+          {VISIBLE_FEATS.map(([name, val]) => (
+            <span key={name} style={{ fontSize: 20, lineHeight: 1.3, padding: "4px 12px", borderRadius: 8, background: DC.navySoft, color: DC.body, whiteSpace: "nowrap" }}>
+              {name} <b style={{ color: DC.navy }}>{val}</b>
+            </span>
+          ))}
+        </div>
+      </>
+    ),
+  },
   {
     n: "④",
     k: "邏輯迴歸",
@@ -361,6 +389,83 @@ function FlowPage({ area }: CustomSlideProps) {
       </div>
       <div style={{ fontSize: 22, color: DC.muted, paddingLeft: 12 }}>
         前 10%（315 題）的門檻是 0.447，<b style={{ color: DC.red }}>這題沒抓到</b>：前兩人都說正面的題，本來只有 12.1% 會翻盤
+      </div>
+    </div>
+  );
+}
+
+// ── 04 特徵：模型實際看到的數字（訓練流程頁 ②③ 的展開）──────────────
+// TF-IDF 權重：2026-12-20 以 models.build_vectorizer（只用 train 文字 fit，詞彙 31,443 個）
+// transform 開場那則（ed8cext，屬 test）算出，列出全部 7 個非零欄；矩陣再接 8 個可見特徵＝31,451 欄。
+// PCA 保留 54% 見 PCA_CUM；8 個特徵的定義見 src/splitsense/features.py visible_features()。
+
+const TFIDF_EX: [string, number][] = [
+  ["meant that", 0.501],
+  ["thought that", 0.43],
+  ["hurt", 0.384],
+  ["meant", 0.383],
+  ["gotta", 0.357],
+  ["thought", 0.29],
+  ["that", 0.241],
+];
+
+const FEAT_DEF: { k: string; how: string; v: string }[] = [
+  { k: "4 個標籤的票數", how: "前兩人各選了幾次 positive／negative／ambiguous／neutral", v: "2／0／0／0" },
+  { k: "兩人不同", how: "兩個答案不一樣記 1", v: "0" },
+  { k: "entropy", how: "答案有多分散，0＝完全一致", v: "0" },
+  { k: "標籤種類數", how: "出現幾種不同標籤", v: "1" },
+  { k: "票差", how: "（最多票 − 次多票）÷ 2", v: "1" },
+];
+
+function FeaturePage({ area }: CustomSlideProps) {
+  const card = { border: `1px solid ${DC.border}`, borderRadius: 14, padding: "12px 20px", background: DC.white, display: "flex", flexDirection: "column" as const, gap: 7 };
+  const h = { fontSize: 24, fontWeight: 700, color: DC.navy };
+  const sub = { fontSize: 17, color: DC.muted, lineHeight: 1.4 };
+  return (
+    <div style={{ height: area.h, display: "flex", gap: 28, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ flex: 1.05, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ fontSize: 22, fontWeight: 700, color: DC.ink }}>① 文字的特徵（二選一）</div>
+        <div style={card}>
+          <div style={h}>TF-IDF：31,443 欄，這則只有 7 欄不是 0</div>
+          <div style={sub}>每個單字或兩字詞一欄；詞彙表只用訓練集建，至少出現在 2 題才收。權重＝出現次數 × 罕見程度</div>
+          {TFIDF_EX.map(([w, v]) => (
+            <div key={w} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 150, fontFamily: MONO, fontSize: 19, color: DC.ink }}>{w}</div>
+              <div style={{ flex: 1, background: DC.sunken, borderRadius: 5 }}>
+                <div style={{ width: `${(v / 0.55) * 100}%`, height: 16, background: DC.navy, borderRadius: 5 }} />
+              </div>
+              <div style={{ width: 56, textAlign: "right", fontSize: 20, fontWeight: 700, color: DC.navy, fontVariantNumeric: "tabular-nums" }}>{v.toFixed(2)}</div>
+            </div>
+          ))}
+          <div style={sub}>罕見的詞組（meant that）權重高，常見的 that 權重低</div>
+        </div>
+        <div style={card}>
+          <div style={h}>BGE-M3：整句 → 1,024 個數字 → PCA 64 個</div>
+          <div style={sub}>多語語意模型把整句的意思編成向量，每一維沒有字面意義；PCA 壓成 64 維，保留約 54% 的變異量</div>
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ fontSize: 22, fontWeight: 700, color: DC.ink }}>② 前兩人答案的 8 個特徵（三個模型都用）</div>
+        <div style={{ display: "grid", gridTemplateColumns: "190px 1fr 120px", border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
+          {["特徵", "怎麼算", "這則"].map((t, i) => (
+            <div key={t} style={{ fontSize: 19, fontWeight: 700, color: DC.navy, padding: "9px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}`, textAlign: i === 2 ? "right" : "left" }}>
+              {t}
+            </div>
+          ))}
+          {FEAT_DEF.map((r, i) => {
+            const c = { padding: "11px 14px", borderTop: i ? `1px solid ${DC.border}` : undefined, display: "flex", alignItems: "center" };
+            return (
+              <Fragment key={r.k}>
+                <div style={{ ...c, fontSize: 20, fontWeight: 700, color: DC.ink }}>{r.k}</div>
+                <div style={{ ...c, fontSize: 18, lineHeight: 1.4 }}>{r.how}</div>
+                <div style={{ ...c, justifyContent: "flex-end", fontSize: 22, fontWeight: 700, color: DC.navy, whiteSpace: "nowrap" }}>{r.v}</div>
+              </Fragment>
+            );
+          })}
+        </div>
+        <div style={{ background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "12px 20px", fontSize: 20, lineHeight: 1.5, color: DC.ink }}>
+          前兩人一致的題，後 4 個每題都一樣；真正有用的是<b style={{ color: DC.goldInk }}>同意了哪個標籤</b>——這正是查表用的資訊
+        </div>
       </div>
     </div>
   );
@@ -991,11 +1096,27 @@ function ArchPage({ dark, live, area }: CustomSlideProps) {
 // 資料＋前處理＋資料長相（原 3、4 頁合併）：上半部橫向漏斗，下半部只用開場那則留言（ed8cext）
 // 對照前處理前後，另附一題 5 人標被排除的例子。
 
-const FUNNEL: { n: string; k: string; why: ReactNode; tone?: "red" | "gold" }[] = [
+// 切分格：直接標出訓練／驗證／測試各佔多少（src/splitsense/config.py SPLIT_RATIOS）
+const SPLIT_N = (
+  <span style={{ display: "flex", gap: 10 }}>
+    {[
+      ["訓練", "70%"],
+      ["驗證", "15%"],
+      ["測試", "15%"],
+    ].map(([k, v]) => (
+      <span key={k} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.15 }}>
+        <span style={{ fontSize: 16, fontWeight: 700, color: DC.navy }}>{k}</span>
+        <span>{v}</span>
+      </span>
+    ))}
+  </span>
+);
+
+const FUNNEL: { n: ReactNode; k: string; why: ReactNode; tone?: "red" | "gold" }[] = [
   { n: "57,703 題", k: "下載", why: "每題 1–5 人標" },
   { n: "31,766 題", k: "只留 3 人標", why: <span style={{ color: DC.red, fontWeight: 700 }}>4–5 人：人數洩漏答案</span>, tone: "red" },
   { n: "31,603 題", k: "去掉重複文字", why: "少 163 筆" },
-  { n: "70%／15%／15%", k: "以題目隨機切分", why: <>按有無歧見分層<br />同一題不跨兩邊</> },
+  { n: SPLIT_N, k: "以題目隨機切分", why: <>按有無歧見分層<br />同一題不跨兩邊</> },
   { n: "露 2 藏 1", k: "藏答案", why: "第 3 份只算答案", tone: "gold" },
 ];
 
@@ -1258,7 +1379,7 @@ const COURSE_ROWS: [string, string, string][] = [
   ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
   ["class_weight='balanced'", "調參格線", "第 7 週"],
   ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
-  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 13 頁", "第 7 週"],
   ["TF-IDF", "方法 3、4", "第 12 週"],
   ["Gradient Boosting", "方法 4", "第 12 週"],
   ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
@@ -1349,6 +1470,15 @@ const deck: Deck = {
       eyebrow: "模型訓練",
       title: "訓練流程：一則留言怎麼變成一個分數",
       render: FlowPage,
+    },
+    {
+      layout: "custom",
+      nav: "特徵",
+      num: "04",
+      eyebrow: "模型訓練",
+      title: "特徵：模型實際看到哪些數字",
+      titleNote: "以開場那則留言為例",
+      render: FeaturePage,
     },
     {
       layout: "custom",
