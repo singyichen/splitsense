@@ -995,7 +995,7 @@ const FUNNEL: { n: string; k: string; why: ReactNode; tone?: "red" | "gold" }[] 
   { n: "57,703 題", k: "下載", why: "每題 1–5 人標" },
   { n: "31,766 題", k: "只留 3 人標", why: <span style={{ color: DC.red, fontWeight: 700 }}>4–5 人：人數洩漏答案</span>, tone: "red" },
   { n: "31,603 題", k: "去掉重複文字", why: "少 163 筆" },
-  { n: "70%／15%／15%", k: "以題目切分", why: "同一題不跨兩邊" },
+  { n: "70%／15%／15%", k: "以題目隨機切分", why: <>按有無歧見分層<br />同一題不跨兩邊</> },
   { n: "露 2 藏 1", k: "藏答案", why: "第 3 份只算答案", tone: "gold" },
 ];
 
