@@ -798,12 +798,15 @@ function ConfusionPage({ area }: CustomSlideProps) {
       </div>
       <div style={{ display: "flex", gap: 24 }}>
         {[
-          { k: "送去檢查的，真的有爭議", v: "48% → 53%" },
-          { k: "誤報", v: "845 → 710（少 135 題）" },
+          { k: "送去檢查的，真的有爭議", v: "48% → 53%", note: "precision＝抓到 ÷（抓到＋誤報）：786 ÷ 1,631 → 791 ÷ 1,501" },
+          { k: "誤報", v: "845 → 710（少 135 題）", note: "右上角那格：845 − 710 ＝ 135" },
         ].map((x) => (
-          <div key={x.k} style={{ flex: 1, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "10px 24px", display: "flex", alignItems: "baseline", gap: 18 }}>
-            <span style={{ fontSize: 22, color: DC.body }}>{x.k}</span>
-            <span style={{ fontSize: 34, fontWeight: 700, color: DC.goldInk }}>{x.v}</span>
+          <div key={x.k} style={{ flex: 1, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "6px 24px", display: "flex", flexDirection: "column", gap: 0 }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+              <span style={{ fontSize: 22, color: DC.body }}>{x.k}</span>
+              <span style={{ fontSize: 34, fontWeight: 700, color: DC.goldInk }}>{x.v}</span>
+            </div>
+            <span style={{ fontSize: 18, color: DC.muted }}>{x.note}</span>
           </div>
         ))}
       </div>
