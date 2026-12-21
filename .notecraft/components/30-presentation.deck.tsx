@@ -1318,7 +1318,7 @@ const COURSE_ROWS: [string, string, string][] = [
   ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
   ["class_weight='balanced'", "調參格線", "第 7 週"],
   ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
-  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 13 頁", "第 7 週"],
   ["TF-IDF", "方法 3、4", "第 12 週"],
   ["Gradient Boosting", "方法 4", "第 12 週"],
   ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
@@ -1410,7 +1410,7 @@ function ApxSlopePage({ area }: CustomSlideProps) {
   );
 }
 
-// ── A7 查表怎麼排序（一列 3,153 題）──────────────────────────
+// ── 05 查表怎麼排序（一列 3,153 題；正式第 11 頁，接在評估方式之後）──────────────────────────
 // 數字正本：reveal seed 0 的 hard test（3,153 題、K=315、774 題有爭議），按「前兩人同意的標籤」分組，
 // 由 build_items → build_split_manifest → build_reveal_manifest(seed=0) 算出；五組相加的分歧率見研究規格 8.6.1
 // （46.5／29.3／20.8／12.3）。分數是 A3 的 PRIOR_ROWS（training 分歧率）。
@@ -1494,7 +1494,7 @@ function ApxRankPage({ area }: CustomSlideProps) {
         ))}
       </div>
       <ApxCallout>
-        模型的名額也全落在「都說中立」這組（第 13 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
+        模型的名額也全落在「都說中立」這組。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>（第 14 頁）。
       </ApxCallout>
     </div>
   );
@@ -1707,6 +1707,14 @@ const deck: Deck = {
     },
     {
       layout: "custom",
+      nav: "查表排序",
+      num: "05",
+      eyebrow: "模型評估",
+      title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
+      render: ApxRankPage,
+    },
+    {
+      layout: "custom",
       nav: "結果",
       num: "05",
       eyebrow: "模型評估",
@@ -1788,14 +1796,6 @@ const deck: Deck = {
       title: "模型真的贏查表嗎？5 次都贏，但 TF-IDF 只多 0.77",
       titleNote: "每次隨機換一組「前兩人」",
       render: ApxSlopePage,
-    },
-    {
-      layout: "custom",
-      nav: "附錄：查表排序",
-      num: "A7",
-      eyebrow: "附錄・Q&A 備用",
-      title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
-      render: ApxRankPage,
     },
   ],
 };
