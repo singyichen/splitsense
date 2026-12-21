@@ -307,7 +307,7 @@ function MethodPage({ area }: CustomSlideProps) {
 // 整體架構在投影片上簡化成五步一排加一條規則；完整的容器圖（pipeline-container-view）留在 docs/40-tech-stack.mdx 第 3 節。
 // 模型流程同樣改為表格；原本的 scoring-flow-view 元件留在 docs/40-tech-stack.mdx。
 
-// ── 04 特徵：模型實際看到的數字（第 6 頁三種方法的輸入展開，正式第 7 頁）──────────────
+// ── 04 特徵：模型實際看到的數字（第 6 頁三種方法的輸入展開，正式第 8 頁）──────────────
 // TF-IDF 權重：2026-12-20 以 models.build_vectorizer（只用 train 文字 fit，詞彙 31,443 個）
 // transform 開場那則（ed8cext，屬 test）算出，列出全部 7 個非零欄；矩陣再接 8 個可見特徵＝31,451 欄。
 // PCA 保留 54% 見 PCA_CUM；8 個特徵的定義見 src/splitsense/features.py visible_features()。
@@ -1410,7 +1410,7 @@ function ApxSlopePage({ area }: CustomSlideProps) {
   );
 }
 
-// ── 05 查表怎麼排序（一列 3,153 題；正式第 11 頁，接在評估方式之後）──────────────────────────
+// ── 04 查表怎麼排序（一列 3,153 題；正式第 6 頁，接在五種方法之後）──────────────────────────
 // 數字正本：reveal seed 0 的 hard test（3,153 題、K=315、774 題有爭議），按「前兩人同意的標籤」分組，
 // 由 build_items → build_split_manifest → build_reveal_manifest(seed=0) 算出；五組相加的分歧率見研究規格 8.6.1
 // （46.5／29.3／20.8／12.3）。分數是 A3 的 PRIOR_ROWS（training 分歧率）。
@@ -1455,7 +1455,7 @@ function ApxRankPage({ area }: CustomSlideProps) {
   return (
     <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
       <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>
-        第 1 組難題 {RANK_N.toLocaleString("en-US")} 題，依查表分數排成一列（左邊先送複核）
+        第 1 組前兩人一致的 {RANK_N.toLocaleString("en-US")} 題，依查表分數排成一列（左邊先送複核）
       </div>
       <div style={{ position: "relative", width: barW, marginLeft: 20, paddingTop: 34 }}>
         <div style={{ position: "absolute", left: 0, top: 0, fontSize: 19, fontWeight: 700, color: DC.red }}>
@@ -1603,7 +1603,7 @@ function PipelinePage({ area }: CustomSlideProps) {
         </div>
       ))}
       <ApxCallout>
-        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距（成績見第 8 頁）。
+        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距（成績見第 9 頁）。
       </ApxCallout>
     </div>
   );
@@ -1666,6 +1666,14 @@ const deck: Deck = {
     },
     {
       layout: "custom",
+      nav: "查表排序",
+      num: "04",
+      eyebrow: "模型訓練",
+      title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
+      render: ApxRankPage,
+    },
+    {
+      layout: "custom",
       nav: "訓練流程",
       num: "04",
       eyebrow: "模型訓練",
@@ -1704,14 +1712,6 @@ const deck: Deck = {
       eyebrow: "模型評估",
       title: "評估：只在難題上，看前 10% 抓到幾成",
       render: MetricScopePage,
-    },
-    {
-      layout: "custom",
-      nav: "查表排序",
-      num: "05",
-      eyebrow: "模型評估",
-      title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
-      render: ApxRankPage,
     },
     {
       layout: "custom",
