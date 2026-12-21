@@ -889,7 +889,7 @@ function FinalPage({ area }: CustomSlideProps) {
 // 調參＋PCA（原 11、12）：最佳設定表 ＋ 小型累積解釋變異量圖。
 function TunePcaPage({ area }: CustomSlideProps) {
   const rightW = 520;
-  const cols = "300px 1fr 90px 90px";
+  const cols = "300px 1fr 150px 110px";
   const head = { fontSize: 20, color: DC.navy, fontWeight: 700, padding: "10px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` };
   const cell = { padding: "18px 14px", borderTop: `1px solid ${DC.border}`, fontSize: 22, lineHeight: 1.4, display: "flex", alignItems: "center" };
   const num = { ...cell, fontSize: 28, fontWeight: 700, color: DC.navy, justifyContent: "flex-end" as const };
@@ -898,7 +898,7 @@ function TunePcaPage({ area }: CustomSlideProps) {
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
         <div style={{ fontSize: 22, color: DC.ink, fontWeight: 700 }}>GridSearchCV ＋ 按題目分組的 5 折交叉驗證，只在訓練集內調</div>
         <div style={{ display: "grid", gridTemplateColumns: cols, border: `1px solid ${DC.border}`, borderRadius: 12, overflow: "hidden" }}>
-          {["模型", "最佳設定", "CV", "測試"].map((h, i) => (
+          {["模型", "最佳設定", "交叉驗證 CV", "測試集"].map((h, i) => (
             <div key={h} style={{ ...head, textAlign: i >= 2 ? "right" : "left" }}>
               {h}
             </div>
@@ -914,7 +914,10 @@ function TunePcaPage({ area }: CustomSlideProps) {
             </Fragment>
           ))}
         </div>
-        <div style={{ fontSize: 20, color: DC.muted }}>測試分數與交叉驗證結果接近（R@10%，%）</div>
+        <div style={{ fontSize: 20, color: DC.muted }}>兩欄都是抓到率 R@10%（%）：交叉驗證只用訓練集，測試集是最終成績；
+          <br />
+          兩者接近＝沒有過擬合
+        </div>
       </div>
       <div style={{ width: rightW, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
         <LineFig
