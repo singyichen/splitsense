@@ -393,7 +393,7 @@ function FeaturePage({ area }: CustomSlideProps) {
 
 // 表格：一列一個模型；CV 與測試兩欄並排。
 
-const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode; cv: string; test: string }[] = [
+const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode; cv: string; test: string; diff: ReactNode }[] = [
   {
     name: "TF-IDF＋邏輯迴歸",
     grid: <>C（6 個值）× class_weight（2）</>,
@@ -401,6 +401,7 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     best: <>C＝0.003、不加權</>,
     cv: "19.4",
     test: "19.3",
+    diff: <>基準</>,
   },
   {
     name: "TF-IDF＋梯度提升樹",
@@ -409,6 +410,7 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     best: <>0.05、深度 3</>,
     cv: "20.4",
     test: "19.4",
+    diff: <>比第 1 列 <b>+0.05</b>，5 次贏 2 次</>,
   },
   {
     name: "BGE-M3＋邏輯迴歸",
@@ -428,6 +430,13 @@ const TUNE_ROWS: { name: string; grid: ReactNode; cost: string; best: ReactNode;
     ),
     cv: "20.1",
     test: "21.8",
+    diff: (
+      <>
+        比第 1 列 <b style={{ color: DC.goldInk }}>+2.45</b>，5 次都贏
+        <br />
+        開場那則：0.146，第 1,824 名
+      </>
+    ),
   },
 ];
 
@@ -888,8 +897,8 @@ function FinalPage({ area }: CustomSlideProps) {
 
 // 調參＋PCA（原 11、12）：最佳設定表 ＋ 小型累積解釋變異量圖。
 function TunePcaPage({ area }: CustomSlideProps) {
-  const rightW = 520;
-  const cols = "300px 1fr 150px 110px";
+  const rightW = 420;
+  const cols = "250px 1fr 140px 250px";
   const head = { fontSize: 20, color: DC.navy, fontWeight: 700, padding: "10px 14px", background: DC.navySoft, borderBottom: `2px solid ${DC.navy}` };
   const cell = { padding: "18px 14px", borderTop: `1px solid ${DC.border}`, fontSize: 22, lineHeight: 1.4, display: "flex", alignItems: "center" };
   const num = { ...cell, fontSize: 28, fontWeight: 700, color: DC.navy, justifyContent: "flex-end" as const };
@@ -910,7 +919,10 @@ function TunePcaPage({ area }: CustomSlideProps) {
               </div>
               <div style={cell}>{r.best}</div>
               <div style={num}>{r.cv}</div>
-              <div style={num}>{r.test}</div>
+              <div style={{ ...cell, flexDirection: "column", alignItems: "flex-end", justifyContent: "center", gap: 2 }}>
+                <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1, color: r.test === "21.8" ? DC.goldInk : DC.navy }}>{r.test}</div>
+                <div style={{ fontSize: 16, color: DC.body, lineHeight: 1.35, textAlign: "right" }}>{r.diff}</div>
+              </div>
             </Fragment>
           ))}
         </div>
@@ -1563,11 +1575,11 @@ function PipelinePage({ area }: CustomSlideProps) {
     </div>
   );
   const rows = [
-    { n: "TF-IDF＋邏輯迴歸", s1: tfidf, s2: lr, r: "19.3", d: <>基準</>, gold: false },
-    { n: "TF-IDF＋梯度提升樹", s1: tfidf, s2: gb, r: "19.4", d: <>比第 1 列 <b>+0.05</b>，5 次贏 2 次</>, gold: false },
-    { n: "BGE-M3＋邏輯迴歸", s1: bge, s2: lr, r: "21.8", d: <>比第 1 列 <b style={{ color: DC.goldInk }}>+2.45</b>，5 次都贏<br />開場那則：0.146，第 1,824 名</>, gold: true },
+    { n: "TF-IDF＋邏輯迴歸", s1: tfidf, s2: lr },
+    { n: "TF-IDF＋梯度提升樹", s1: tfidf, s2: gb },
+    { n: "BGE-M3＋邏輯迴歸", s1: bge, s2: lr },
   ];
-  const cols = "250px minmax(0, 1.25fr) 30px minmax(0, 1fr) 30px 250px";
+  const cols = "250px minmax(0, 1.25fr) 30px minmax(0, 1fr)";
   const arrow = <div style={{ display: "grid", placeItems: "center", fontSize: 24, color: DC.line }}>→</div>;
   return (
     <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, fontFamily: FONT_TC, color: DC.body }}>
@@ -1581,8 +1593,6 @@ function PipelinePage({ area }: CustomSlideProps) {
         <div>步驟 1・文字變數字</div>
         <div />
         <div>步驟 2・分類器算機率</div>
-        <div />
-        <div style={{ paddingLeft: 16 }}>抓到率（Recall@10%）</div>
       </div>
       {rows.map((r) => (
         <div key={r.n} style={{ display: "grid", gridTemplateColumns: cols, alignItems: "stretch", marginBottom: 4 }}>
@@ -1590,15 +1600,10 @@ function PipelinePage({ area }: CustomSlideProps) {
           {r.s1}
           {arrow}
           {r.s2}
-          {arrow}
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: 16 }}>
-            <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.1, color: r.gold ? DC.goldInk : DC.navy }}>{r.r}%</div>
-            <div style={{ fontSize: 17, color: DC.body, lineHeight: 1.4 }}>{r.d}</div>
-          </div>
         </div>
       ))}
       <ApxCallout>
-        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距。
+        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距（成績見下一頁）。
       </ApxCallout>
     </div>
   );
@@ -1698,10 +1703,6 @@ const deck: Deck = {
       eyebrow: "模型評估",
       title: "BGE-M3 最好，但查表已經拿到大部分",
       titleNote: "模型成績為 5 次平均；對應的理論上限約 40.5%",
-      callout: {
-        icon: "lightbulb",
-        text: "一張查表就從 9.5% 翻倍到 18.5%。重做 5 次：換成 BGE-M3 每次都贏（5／5，平均 +2.45）；換成梯度提升樹只贏 2 次，平均 +0.05，跟沒換一樣。",
-      },
       render: ResultsPage,
     },
     {
