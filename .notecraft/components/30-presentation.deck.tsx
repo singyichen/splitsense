@@ -1499,6 +1499,96 @@ function ApxSlopePage({ area }: CustomSlideProps) {
   );
 }
 
+// ── A7 查表怎麼排序（一列 3,153 題）──────────────────────────
+// 數字正本：reveal seed 0 的 hard test（3,153 題、K=315、774 題有爭議），按「前兩人同意的標籤」分組，
+// 由 build_items → build_split_manifest → build_reveal_manifest(seed=0) 算出；五組相加的分歧率見研究規格 8.6.1
+// （46.5／29.3／20.8／12.3）。分數是 A3 的 PRIOR_ROWS（training 分歧率）。
+const RANK_GROUPS = [
+  { k: "都說中立", score: 0.438, n: 885, z: 408 },
+  { k: "都說模糊", score: 0.347, n: 198, z: 55 },
+  { k: "都說負面", score: 0.22, n: 590, z: 120 },
+  { k: "都說正面", score: 0.121, n: 1480, z: 191 },
+];
+const RANK_N = 3153;
+const RANK_K = 315;
+const RANK_POS = 774;
+
+function ApxRankPage({ area }: CustomSlideProps) {
+  const barW = area.w - 40;
+  const px = (n: number) => (n / RANK_N) * barW;
+  const fills = [DC.navy, "#5b82bd", "#9fb5d6", "#cfdbec"];
+  const hits = (RANK_K * RANK_GROUPS[0].z) / RANK_GROUPS[0].n;
+  const steps: { n: string; k: string; v: ReactNode }[] = [
+    { n: "1", k: "查表打分", v: <>每題只看前兩人同意的標籤，分數<b>只有 4 種</b></> },
+    {
+      n: "2",
+      k: "依分數排序",
+      v: (
+        <>
+          「都說中立」{RANK_GROUPS[0].n} 題同分、全排最前；名額 {RANK_K} 題<b>連這一組都塞不滿</b>
+        </>
+      ),
+    },
+    {
+      n: "3",
+      k: "組內隨機抽",
+      v: (
+        <>
+          抽 {RANK_K} 題，期望抓到 {RANK_K} × {((RANK_GROUPS[0].z / RANK_GROUPS[0].n) * 100).toFixed(1)}% ≈ <b>{Math.round(hits)} 題</b>
+          <br />
+          {Math.round(hits)} ÷ {RANK_POS} ≈ <b>{((hits / RANK_POS) * 100).toFixed(1)}%</b>（5 組平均 18.5%）
+        </>
+      ),
+    },
+  ];
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: DC.ink }}>
+        第 1 組難題 {RANK_N.toLocaleString("en-US")} 題，依查表分數排成一列（左邊先送複核）
+      </div>
+      <div style={{ position: "relative", width: barW, marginLeft: 20, paddingTop: 34 }}>
+        <div style={{ position: "absolute", left: 0, top: 0, fontSize: 19, fontWeight: 700, color: DC.red }}>
+          前 10%＝{RANK_K} 題 ↓
+        </div>
+        <div style={{ display: "flex", height: 84 }}>
+          {RANK_GROUPS.map((g, i) => (
+            <div key={g.k} style={{ width: px(g.n), background: fills[i], borderRight: `2px solid ${DC.white}`, display: "flex", alignItems: "center", justifyContent: i === 0 ? "flex-end" : "center", paddingRight: i === 0 ? 24 : 0, color: i < 2 ? DC.white : DC.ink, fontSize: 22, fontWeight: 700, whiteSpace: "nowrap" }}>
+              {g.n.toLocaleString("en-US")} 題
+            </div>
+          ))}
+        </div>
+        <div style={{ position: "absolute", left: -4, top: 26, width: px(RANK_K) + 4, height: 100, border: `4px solid ${DC.red}`, borderRadius: 6 }} />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 20, marginLeft: 20 }}>
+        {RANK_GROUPS.map((g, i) => (
+          <div key={g.k} style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.4 }}>
+            <div style={{ width: 20, height: 20, marginTop: 4, flex: "none", borderRadius: 4, background: fills[i], border: `1px solid ${DC.border}` }} />
+            <div>
+              <div style={{ fontSize: 21, fontWeight: 700, color: DC.ink }}>{g.k}</div>
+              <div style={{ fontSize: 19, color: DC.muted }}>
+                分數 {g.score.toFixed(3)}・實際爭議 {((g.z / g.n) * 100).toFixed(1)}%
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 20, marginTop: 6 }}>
+        {steps.map((s) => (
+          <div key={s.n} style={{ flex: 1, borderTop: `4px solid ${DC.navy}`, paddingTop: 10 }}>
+            <div style={{ fontSize: 22, fontWeight: 700, color: DC.navy }}>
+              {s.n}　{s.k}
+            </div>
+            <div style={{ fontSize: 20, lineHeight: 1.55, marginTop: 4 }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <ApxCallout>
+        模型的名額也全落在「都說中立」這組（第 13 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
+      </ApxCallout>
+    </div>
+  );
+}
+
 const deck: Deck = {
   slug: "30-presentation",
   title: "部分標註下的標註分歧預測與複核排序",
@@ -1682,6 +1772,14 @@ const deck: Deck = {
       title: "模型真的贏查表嗎？5 次都贏，但 TF-IDF 只多 0.77",
       titleNote: "每次隨機換一組「前兩人」",
       render: ApxSlopePage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：查表排序",
+      num: "A7",
+      eyebrow: "附錄・Q&A 備用",
+      title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
+      render: ApxRankPage,
     },
   ],
 };
