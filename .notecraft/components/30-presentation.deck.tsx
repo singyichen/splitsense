@@ -307,111 +307,7 @@ function MethodPage({ area }: CustomSlideProps) {
 // 整體架構在投影片上簡化成五步一排加一條規則；完整的容器圖（pipeline-container-view）留在 docs/40-tech-stack.mdx 第 3 節。
 // 模型流程同樣改為表格；原本的 scoring-flow-view 元件留在 docs/40-tech-stack.mdx。
 
-// 訓練流程：同一則留言（ed8cext）一步步變成分數。
-// 機率與名次是 2026-12-14 用 best_params.json 的 BGE-M3＋LR 參數重訓（不重新調參）、
-// reveal seed 0、hard 範圍 3,153 題算出；5 seed 平均 R@10% 重現為 21.8，與研究規格一致。
-// 前兩人都說正面的翻盤率 12.1% 取自研究規格 8.4（同意標籤先驗）。
-
-// 前兩人答案轉成的 8 個特徵：src/splitsense/features.py visible_features()；值為開場那則（positive、positive）。
-// vote_margin＝(最多票 − 次多票) ÷ 露出份數＝(2 − 0) ÷ 2＝1。
-const VISIBLE_FEATS: [string, string][] = [
-  ["positive 票數", "2"],
-  ["negative 票數", "0"],
-  ["ambiguous 票數", "0"],
-  ["neutral 票數", "0"],
-  ["兩人不同", "0"],
-  ["entropy", "0"],
-  ["標籤種類數", "1"],
-  ["票差", "1"],
-];
-
-const FLOW_ROWS: { n: string; k: string; v: ReactNode; gold?: boolean }[] = [
-  {
-    n: "①",
-    k: "原始留言",
-    v: (
-      <span style={{ fontStyle: "italic", fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif", color: DC.ink }}>
-        “I instinctively thought that meant ‘That's gotta hurt’”
-      </span>
-    ),
-  },
-  {
-    n: "②",
-    k: "變成數字",
-    v: (
-      <>
-        TF-IDF：<b>31,443</b> 個文字特徵（每個字或兩字詞一欄）
-        <br />
-        或 BGE-M3：<b>1,024</b> 維 → PCA 壓成 <b>64</b> 維
-      </>
-    ),
-  },
-  {
-    n: "③",
-    k: "加上前兩人答案",
-    v: (
-      <>
-        <b>8</b> 個特徵
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", justifyContent: "start", gap: "6px 10px", marginTop: 8 }}>
-          {VISIBLE_FEATS.map(([name, val]) => (
-            <span key={name} style={{ fontSize: 20, lineHeight: 1.3, padding: "4px 12px", borderRadius: 8, background: DC.navySoft, color: DC.body, whiteSpace: "nowrap" }}>
-              {name} <b style={{ color: DC.navy }}>{val}</b>
-            </span>
-          ))}
-        </div>
-        <div style={{ fontSize: 20, color: DC.muted, marginTop: 8 }}>
-          TF-IDF 路徑總輸入：31,443 ＋ 8 ＝ <b style={{ color: DC.ink }}>31,451</b> 維
-        </div>
-      </>
-    ),
-  },
-  {
-    n: "④",
-    k: "邏輯迴歸",
-    v: (
-      <>
-        有爭議的機率 <b style={{ fontSize: 34 }}>0.146</b> → 測試集 3,153 題中第 <b style={{ fontSize: 34 }}>1,824</b> 名
-      </>
-    ),
-    gold: true,
-  },
-];
-
-function FlowPage({ area }: CustomSlideProps) {
-  return (
-    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, fontFamily: FONT_TC, color: DC.body }}>
-      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", columnGap: 32 }}>
-        <div style={{ fontSize: 22, color: DC.muted, fontWeight: 700, paddingBottom: 10 }}>步驟</div>
-        <div style={{ fontSize: 22, color: DC.muted, fontWeight: 700, paddingBottom: 10 }}>這則留言變成…</div>
-        {FLOW_ROWS.map((r) => {
-          const cell = {
-            borderTop: `1px solid ${DC.border}`,
-            padding: "20px 12px",
-            display: "flex",
-            alignItems: "center",
-            background: r.gold ? DC.goldSoft : undefined,
-          };
-          return (
-            <Fragment key={r.n}>
-              <div style={{ ...cell, fontSize: 30, fontWeight: 700, color: r.gold ? DC.goldInk : DC.ink }}>
-                <span style={{ color: r.gold ? DC.goldInk : DC.navy, marginRight: 10 }}>{r.n}</span>
-                {r.k}
-              </div>
-              <div style={{ ...cell, fontSize: 27, lineHeight: 1.55, color: r.gold ? DC.goldInk : DC.body }}>
-                <div>{r.v}</div>
-              </div>
-            </Fragment>
-          );
-        })}
-      </div>
-      <div style={{ fontSize: 22, color: DC.muted, paddingLeft: 12 }}>
-        前 10%（315 題）的門檻是 0.447，<b style={{ color: DC.red }}>這題沒抓到</b>：前兩人都說正面的題，本來只有 12.1% 會翻盤
-      </div>
-    </div>
-  );
-}
-
-// ── 04 特徵：模型實際看到的數字（訓練流程頁 ②③ 的展開）──────────────
+// ── A8 特徵：模型實際看到的數字（第 6 頁三種方法的輸入展開）──────────────
 // TF-IDF 權重：2026-12-20 以 models.build_vectorizer（只用 train 文字 fit，詞彙 31,443 個）
 // transform 開場那則（ed8cext，屬 test）算出，列出全部 7 個非零欄；矩陣再接 8 個可見特徵＝31,451 欄。
 // PCA 保留 54% 見 PCA_CUM；8 個特徵的定義見 src/splitsense/features.py visible_features()。
@@ -1407,7 +1303,7 @@ const COURSE_ROWS: [string, string, string][] = [
   ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
   ["class_weight='balanced'", "調參格線", "第 7 週"],
   ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
-  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 11 頁", "第 7 週"],
   ["TF-IDF", "方法 3、4", "第 12 週"],
   ["Gradient Boosting", "方法 4", "第 12 週"],
   ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
@@ -1583,7 +1479,123 @@ function ApxRankPage({ area }: CustomSlideProps) {
         ))}
       </div>
       <ApxCallout>
-        模型的名額也全落在「都說中立」這組（第 13 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
+        模型的名額也全落在「都說中立」這組（第 12 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
+      </ApxCallout>
+    </div>
+  );
+}
+
+// ── 04 訓練流程：三種方法怎麼處理同一則留言 ───────────────────────
+// TF-IDF 權重取自 TFIDF_EX（附錄 A8）；抓到率與配對差取自 RESULTS／PAIRED_DIFF（研究規格 8.4）。
+// 機率 0.146 與第 1,824 名是 2026-12-14 用 best_params.json 的 BGE-M3＋LR 參數重訓（不重新調參）、
+// reveal seed 0、hard 範圍 3,153 題算出，所以標在 BGE-M3 那一列；另外兩個方法這則的分數沒有記錄。
+// BGE-M3 的 64 格是示意色塊，不是真實向量值。
+const BGE_CELLS = Array.from({ length: 64 }, (_, i) => (Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1);
+
+function MiniTree() {
+  return (
+    <svg width={46} height={40} viewBox="0 0 62 56" aria-hidden="true">
+      <path d="M31 8 L14 28 M31 8 L48 28 M14 28 L6 48 M14 28 L22 48 M48 28 L40 48 M48 28 L56 48" stroke={DC.line} strokeWidth={2} fill="none" />
+      {[[31, 8], [14, 28], [48, 28]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={5} fill={DC.navy} />)}
+      {[6, 22, 40, 56].map((x) => <circle key={x} cx={x} cy={48} r={4.5} fill={DC.gold} />)}
+    </svg>
+  );
+}
+
+function PipelinePage({ area }: CustomSlideProps) {
+  const box = (gold: boolean) => ({
+    border: gold ? `2.5px solid ${DC.gold}` : `1px solid ${DC.border}`,
+    background: gold ? DC.goldSoft : DC.white,
+    borderRadius: 12,
+    padding: "8px 16px",
+    display: "flex",
+    flexDirection: "column" as const,
+    justifyContent: "center",
+    gap: 4,
+  });
+  const head = (gold: boolean) => ({ fontSize: 20, fontWeight: 700, color: gold ? DC.goldInk : DC.navy });
+  const note = { fontSize: 16, color: DC.muted, lineHeight: 1.35, whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" };
+  const tfidf = (
+    <div style={box(false)}>
+      <div style={head(false)}>TF-IDF：看出現哪些字</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {TFIDF_EX.slice(0, 4).map(([w, v]) => (
+          <span key={w} style={{ fontSize: 15, fontFamily: MONO, padding: "1px 8px", borderRadius: 6, background: DC.navySoft, color: DC.navy, opacity: 0.45 + v }}>
+            {w} {v.toFixed(2)}
+          </span>
+        ))}
+      </div>
+      <div style={note}>31,443 欄只有 7 欄非 0；接上 8 個特徵共 31,451 欄</div>
+    </div>
+  );
+  const bge = (
+    <div style={box(true)}>
+      <div style={head(true)}>BGE-M3：讀整句的意思</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(32, 1fr)", gap: 2 }}>
+        {BGE_CELLS.map((v, i) => (
+          <div key={i} style={{ height: 14, borderRadius: 2, background: v > 0 ? DC.navy : DC.gold, opacity: 0.25 + Math.abs(v) * 0.75 }} />
+        ))}
+      </div>
+      <div style={note}>1,024 個數字 → PCA 壓成 64 個（色塊為示意）</div>
+    </div>
+  );
+  const lr = (
+    <div style={box(false)}>
+      <div style={head(false)}>邏輯迴歸</div>
+      <div style={{ fontSize: 19, lineHeight: 1.45 }}>每欄 × 權重 → 加總 → 壓成 0～1</div>
+      <div style={note}>一條直線式的加總，權重可以直接讀</div>
+    </div>
+  );
+  const gb = (
+    <div style={box(true)}>
+      <div style={head(true)}>梯度提升樹</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ fontSize: 17, lineHeight: 1.4 }}>先壓成 200 欄</div>
+        <MiniTree />
+        <MiniTree />
+        <MiniTree />
+        <span style={{ fontSize: 20, color: DC.muted }}>…</span>
+      </div>
+      <div style={note}>一棵棵深度 3 的小樹，每棵修正前面的錯</div>
+    </div>
+  );
+  const rows = [
+    { n: "TF-IDF＋邏輯迴歸", s1: tfidf, s2: lr, r: "19.3", d: <>基準</>, gold: false },
+    { n: "TF-IDF＋梯度提升樹", s1: tfidf, s2: gb, r: "19.4", d: <>比第 1 列 <b>+0.05</b>，5 次贏 2 次</>, gold: false },
+    { n: "BGE-M3＋邏輯迴歸", s1: bge, s2: lr, r: "21.8", d: <>比第 1 列 <b style={{ color: DC.goldInk }}>+2.45</b>，5 次都贏<br />開場那則：0.146，第 1,824 名</>, gold: true },
+  ];
+  const cols = "250px minmax(0, 1.25fr) 30px minmax(0, 1fr) 30px 250px";
+  const arrow = <div style={{ display: "grid", placeItems: "center", fontSize: 24, color: DC.line }}>→</div>;
+  return (
+    <div style={{ height: area.h, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, fontFamily: FONT_TC, color: DC.body }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 18, flexWrap: "wrap", fontSize: 20 }}>
+        <span style={{ fontWeight: 700, color: DC.ink }}>輸入</span>
+        <span style={{ fontStyle: "italic", fontSize: 21, color: DC.ink, fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif" }}>“I instinctively thought that meant ‘That's gotta hurt’”</span>
+        <span style={{ color: DC.muted }}>＋ 前兩人答案的 8 個特徵（三種都接）</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: cols, gap: 0, fontSize: 18, color: DC.muted, fontWeight: 700 }}>
+        <div />
+        <div>步驟 1・文字變數字</div>
+        <div />
+        <div>步驟 2・分類器算機率</div>
+        <div />
+        <div style={{ paddingLeft: 16 }}>抓到率（Recall@10%）</div>
+      </div>
+      {rows.map((r) => (
+        <div key={r.n} style={{ display: "grid", gridTemplateColumns: cols, alignItems: "stretch", marginBottom: 4 }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 22, fontWeight: 700, color: DC.ink, paddingRight: 12 }}>{r.n}</div>
+          {r.s1}
+          {arrow}
+          {r.s2}
+          {arrow}
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: 16 }}>
+            <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.1, color: r.gold ? DC.goldInk : DC.navy }}>{r.r}%</div>
+            <div style={{ fontSize: 17, color: DC.body, lineHeight: 1.4 }}>{r.d}</div>
+          </div>
+        </div>
+      ))}
+      <ApxCallout>
+        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距。
       </ApxCallout>
     </div>
   );
@@ -1649,17 +1661,8 @@ const deck: Deck = {
       nav: "訓練流程",
       num: "04",
       eyebrow: "模型訓練",
-      title: "訓練流程：一則留言怎麼變成一個分數",
-      render: FlowPage,
-    },
-    {
-      layout: "custom",
-      nav: "特徵",
-      num: "04",
-      eyebrow: "模型訓練",
-      title: "特徵：模型實際看到哪些數字",
-      titleNote: "以開場那則留言為例",
-      render: FeaturePage,
+      title: "訓練流程：三種方法怎麼處理同一則留言？每次只換一步",
+      render: PipelinePage,
     },
     {
       layout: "custom",
@@ -1780,6 +1783,15 @@ const deck: Deck = {
       eyebrow: "附錄・Q&A 備用",
       title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
       render: ApxRankPage,
+    },
+    {
+      layout: "custom",
+      nav: "附錄：特徵",
+      num: "A8",
+      eyebrow: "附錄・Q&A 備用",
+      title: "特徵：模型實際看到哪些數字",
+      titleNote: "以開場那則留言為例",
+      render: FeaturePage,
     },
   ],
 };
