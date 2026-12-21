@@ -712,7 +712,7 @@ function ConfusionPage({ area }: CustomSlideProps) {
       </div>
       <div style={{ display: "flex", gap: 24 }}>
         {[
-          { k: "送去檢查的，真的有爭議", v: "48% → 53%", note: <Tex tex={String.raw`\text{precision} = \dfrac{\text{抓到}}{\text{抓到} + \text{誤報}}:\ \dfrac{786}{1{,}631} \to \dfrac{791}{1{,}501}`} /> },
+          { k: "送去檢查的，真的有爭議", v: "48% → 53%", note: <Tex tex={String.raw`\text{precision（精確率）} = \dfrac{\text{抓到}}{\text{抓到} + \text{誤報}}:\ \dfrac{786}{1{,}631} \to \dfrac{791}{1{,}501}`} /> },
           { k: "誤報", v: "845 → 710（少 135 題）", note: "右上角那格：845 − 710 ＝ 135" },
         ].map((x) => (
           <div key={x.k} style={{ flex: 1, background: DC.goldSoft, border: `2px solid ${DC.gold}`, borderRadius: 12, padding: "6px 24px", display: "flex", flexDirection: "column", gap: 0 }}>
