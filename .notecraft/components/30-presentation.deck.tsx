@@ -307,7 +307,7 @@ function MethodPage({ area }: CustomSlideProps) {
 // 整體架構在投影片上簡化成五步一排加一條規則；完整的容器圖（pipeline-container-view）留在 docs/40-tech-stack.mdx 第 3 節。
 // 模型流程同樣改為表格；原本的 scoring-flow-view 元件留在 docs/40-tech-stack.mdx。
 
-// ── A8 特徵：模型實際看到的數字（第 6 頁三種方法的輸入展開）──────────────
+// ── 04 特徵：模型實際看到的數字（第 6 頁三種方法的輸入展開，正式第 7 頁）──────────────
 // TF-IDF 權重：2026-12-20 以 models.build_vectorizer（只用 train 文字 fit，詞彙 31,443 個）
 // transform 開場那則（ed8cext，屬 test）算出，列出全部 7 個非零欄；矩陣再接 8 個可見特徵＝31,451 欄。
 // PCA 保留 54% 見 PCA_CUM；8 個特徵的定義見 src/splitsense/features.py visible_features()。
@@ -1318,7 +1318,7 @@ const COURSE_ROWS: [string, string, string][] = [
   ["k 折交叉驗證、GridSearchCV", "按題目分組 5 折調參", "第 7 週"],
   ["class_weight='balanced'", "調參格線", "第 7 週"],
   ["自訂評分（make_scorer）", "以 Recall@10% 調參", "第 7 週"],
-  ["混淆矩陣、precision／recall", "第 11 頁", "第 7 週"],
+  ["混淆矩陣、precision／recall", "第 12 頁", "第 7 週"],
   ["TF-IDF", "方法 3、4", "第 12 週"],
   ["Gradient Boosting", "方法 4", "第 12 週"],
   ["PCA", "BGE-M3 壓成 64 維", "第 13 週"],
@@ -1494,14 +1494,14 @@ function ApxRankPage({ area }: CustomSlideProps) {
         ))}
       </div>
       <ApxCallout>
-        模型的名額也全落在「都說中立」這組（第 12 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
+        模型的名額也全落在「都說中立」這組（第 13 頁）。所以模型要贏查表，只能<b style={{ color: DC.goldInk }}>在組內挑得比隨機準</b>：隨機 46.5%、TF-IDF 48.2%、BGE-M3 52.7%。
       </ApxCallout>
     </div>
   );
 }
 
 // ── 04 訓練流程：三種方法怎麼處理同一則留言 ───────────────────────
-// TF-IDF 權重取自 TFIDF_EX（附錄 A8）；抓到率與配對差取自 RESULTS／PAIRED_DIFF（研究規格 8.4）。
+// TF-IDF 權重取自 TFIDF_EX（第 7 頁特徵）；抓到率與配對差取自 RESULTS／PAIRED_DIFF（研究規格 8.4）。
 // 機率 0.146 與第 1,824 名是 2026-12-14 用 best_params.json 的 BGE-M3＋LR 參數重訓（不重新調參）、
 // reveal seed 0、hard 範圍 3,153 題算出，所以標在 BGE-M3 那一列；另外兩個方法這則的分數沒有記錄。
 // BGE-M3 的 64 格是示意色塊，不是真實向量值。
@@ -1603,7 +1603,7 @@ function PipelinePage({ area }: CustomSlideProps) {
         </div>
       ))}
       <ApxCallout>
-        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距（成績見下一頁）。
+        金框＝和第 1 列相比換掉的一步：換分類器幾乎沒差，<b style={{ color: DC.goldInk }}>換看文字的方式</b>才拉開差距（成績見第 8 頁）。
       </ApxCallout>
     </div>
   );
@@ -1671,6 +1671,15 @@ const deck: Deck = {
       eyebrow: "模型訓練",
       title: "訓練流程：三種方法怎麼處理同一則留言？每次只換一步",
       render: PipelinePage,
+    },
+    {
+      layout: "custom",
+      nav: "特徵",
+      num: "04",
+      eyebrow: "模型訓練",
+      title: "特徵：模型實際看到哪些數字",
+      titleNote: "以開場那則留言為例",
+      render: FeaturePage,
     },
     {
       layout: "custom",
@@ -1787,15 +1796,6 @@ const deck: Deck = {
       eyebrow: "附錄・Q&A 備用",
       title: "查表怎麼排序？名額全給「都說中立」，組內只能隨機",
       render: ApxRankPage,
-    },
-    {
-      layout: "custom",
-      nav: "附錄：特徵",
-      num: "A8",
-      eyebrow: "附錄・Q&A 備用",
-      title: "特徵：模型實際看到哪些數字",
-      titleNote: "以開場那則留言為例",
-      render: FeaturePage,
     },
   ],
 };
